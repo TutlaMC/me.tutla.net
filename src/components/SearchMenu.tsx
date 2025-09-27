@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { Search, Terminal, FileText, AppWindow, HelpCircle } from "lucide-react"
-import { useKeybind } from "@/pages/keybind"
+import { useKeybind } from "@/components/keybind"
 import Code from "./Code"
 
 export interface Item {

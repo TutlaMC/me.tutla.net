@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import BarElement from "@/components/BarElement";
 import SearchMenu from "@/components/SearchMenu";
 import type {Item} from "@/components/SearchMenu"
-import { useKeybind } from "./keybind";
+import { useKeybind } from "../components/keybind";
 import Browser from "@/windows/Browser";
 import Skills from "@/windows/Skills";
 import Projects from "@/windows/Projects";
