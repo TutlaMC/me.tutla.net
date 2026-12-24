@@ -9,11 +9,11 @@ const body = Alegreya({ subsets: ["latin"], style: ["normal", "italic"], variabl
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://me.tutla.net"),
-  title: { default: "TutlaMC: a realm of works", template: "%s · TutlaMC" },
+  title: { default: "TutlaMC", template: "%s · TutlaMC" },
   description:
-    "The portfolio of TutlaMC, founder of Tutla Studios, as one illuminated scroll with halls to open and games to play. Skills, awards, Minecraft mods, programming languages, Discord tools and more.",
+    "print(\"Hello World!\"); I'm TutlaMC, an indie dev with a few other skills and accolades",
   icons: { icon: "/icon.png" },
-  openGraph: { title: "TutlaMC: a realm of works", url: "https://me.tutla.net", type: "website" },
+  openGraph: { title: "TutlaMC: local indie dev", url: "https://me.tutla.net", type: "website" },
 };
 
 export const viewport: Viewport = { themeColor: "#1d1610", width: "device-width", initialScale: 1, viewportFit: "cover" };
