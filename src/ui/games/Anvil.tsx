@@ -1,17 +1,15 @@
 "use client";
 import { useRef, useState } from "react";
 import { PROJECTS, SKILLS, type Stats } from "@/data/realm";
-import { sound } from "@/game/audio";
 import { Cards, Cut } from "../bits";
 
 const shared = (a: string, b: string) => PROJECTS.filter((p) => p.tech.includes(a) && p.tech.includes(b));
 export default function Anvil({ stats }: { stats: Stats }) {
   const [on, setOn] = useState<string[]>([]), [heat, setHeat] = useState(0), [sparks, setSparks] = useState<{ k: number; a: number; d: number }[]>([]), anvil = useRef<HTMLDivElement>(null), [drag, setDrag] = useState<{ n: string; x: number; y: number } | null>(null), start = useRef({ x: 0, y: 0 });
   const done = on.length === 2 && heat >= 3, made = done ? shared(on[0], on[1]) : [];
-  const put = (n: string) => { sound.play("click"); setHeat(0); setOn((o) => (o.includes(n) ? o.filter((q) => q !== n) : [...o, n].slice(-2))); };
+  const put = (n: string) => { setHeat(0); setOn((o) => (o.includes(n) ? o.filter((q) => q !== n) : [...o, n].slice(-2))); };
   const hit = () => {
-    if (on.length < 2 || done) return; sound.play("hammer"); setSparks(Array.from({ length: 16 }, (_, i) => ({ k: Date.now() + i, a: -160 + Math.random() * 140, d: 60 + Math.random() * 120 }))); const h = heat + 1; setHeat(h);
-    if (h === 3) { if (shared(on[0], on[1]).length) setTimeout(() => sound.play("win"), 250); else setTimeout(() => sound.play("thud"), 250); }
+    if (on.length < 2 || done) return; setSparks(Array.from({ length: 16 }, (_, i) => ({ k: Date.now() + i, a: -160 + Math.random() * 140, d: 60 + Math.random() * 120 }))); setHeat(heat + 1);
   };
   return (
     <>
@@ -30,7 +28,7 @@ export default function Anvil({ stats }: { stats: Stats }) {
           <button className="btn" onClick={hit} disabled={on.length < 2 || done}>{done ? "Struck" : `Strike${heat ? `, ${3 - heat} more` : ""}`}</button>
         </div>
       </div>
-      <div aria-live="polite">{done && (made.length ? <><h4 className="rest">{on.join(" and ")} made {made.length === 1 ? "one thing" : `${made.length} things`}</h4><Cards items={made} stats={stats} /></> : <p className="call">Cold iron. {on[0]} and {on[1]} have not shared a project yet. Pale names will not bond with the first skill you pick.</p>)}</div>
+      <div aria-live="polite">{done && (made.length ? <><h4 className="rest">{on.join(" and ")} made {made.length === 1 ? "one thing" : `${made.length} things`}</h4><Cards items={made} stats={stats} /></> : <p className="call">Cold iron. {on[0]} and {on[1]} cannot be mixed</p>)}</div>
       {drag && <b className="ghosted" style={{ transform: `translate(${drag.x}px,${drag.y}px) translate(-50%,-120%)` }}>{drag.n}</b>}
     </>
   );

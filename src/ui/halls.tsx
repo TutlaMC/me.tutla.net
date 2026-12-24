@@ -2,7 +2,6 @@
 import dynamic from "next/dynamic";
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { MARGINALIA, regionOf, type RegionId, type Stats } from "@/data/realm";
-import { sound } from "@/game/audio";
 import { Cut, Dialog } from "./bits";
 
 export interface RoomProps { stats: Stats; id: RegionId }
@@ -59,10 +58,10 @@ export function Halls({ stats, children }: { stats: Stats; children: ReactNode }
     const drop = (v: View, by: string) => { if (history.state?.realm?.by === by) { want.current = v; history.back(); } else replace(v); };
     return {
       set, marks, replace, focus,
-      open: (id: RegionId) => { sound.play("page"); focus.current = id; if (!now.current.rooms.includes(id)) push({ rooms: [...now.current.rooms, id], panel: null }, id, `#${ROOMS[id]!.slug}-open`); else document.getElementById(`${ROOMS[id]!.slug}-open`)?.scrollIntoView(); },
-      close: (id: RegionId) => { sound.play("page"); focus.current = `shut ${id}`; drop({ rooms: now.current.rooms.filter((r) => r !== id), panel: null }, id); },
-      show: (panel: NonNullable<Panel>) => { sound.play("page"); push({ ...now.current, panel }, "panel", linkOf(panel)); },
-      hide: () => { sound.play("page"); drop({ ...now.current, panel: null }, "panel"); },
+      open: (id: RegionId) => { focus.current = id; if (!now.current.rooms.includes(id)) push({ rooms: [...now.current.rooms, id], panel: null }, id, `#${ROOMS[id]!.slug}-open`); else document.getElementById(`${ROOMS[id]!.slug}-open`)?.scrollIntoView(); },
+      close: (id: RegionId) => { focus.current = `shut ${id}`; drop({ rooms: now.current.rooms.filter((r) => r !== id), panel: null }, id); },
+      show: (panel: NonNullable<Panel>) => { push({ ...now.current, panel }, "panel", linkOf(panel)); },
+      hide: () => { drop({ ...now.current, panel: null }, "panel"); },
     };
   }, []);
   useEffect(() => {
@@ -79,16 +78,12 @@ export function Halls({ stats, children }: { stats: Stats; children: ReactNode }
   return (
     <Ctx.Provider value={{ stats, view, open: api.open, close: api.close, show: api.show, focus }}>
       {children}
-      {game ? <Dialog key={game.name} label={game.name} onClose={api.hide} className="wide game"><header className="place-head"><Cut name={game.art} h={92} eager /><div><p className="kind">{game.at === "skills" ? "Skills" : regionOf(game.at).name}</p><h2>{game.name}</h2><p>{game.text}</p></div><SoundSwitch /></header><game.Body stats={stats} /></Dialog>
+      {game ? <Dialog key={game.name} label={game.name} onClose={api.hide} className="wide game"><header className="place-head"><Cut name={game.art} h={92} eager /><div><p className="kind">{game.at === "skills" ? "Skills" : regionOf(game.at).name}</p><h2>{game.name}</h2><p>{game.text}</p></div></header><game.Body stats={stats} /></Dialog>
         : beast ? <Dialog label={beast.name} onClose={api.hide} className="card"><Cut name={beast.art} h={190} className="card-art bob" eager /><p className="kind">In the margins</p><h3>{beast.name}</h3><p>{beast.note}</p></Dialog> : null}
     </Ctx.Provider>
   );
 }
 
-function SoundSwitch() {
-  const [on, setOn] = useState(sound.on);
-  return <button className="btn ghost small sound" aria-pressed={on} onClick={() => { sound.toggle(!on); setOn(!on); }}>{on ? "Sound on" : "Sound off"}</button>;
-}
 function Plays({ id }: { id: Place }) {
   const { show } = useHalls();
   return gamesAt(id).map((g) => <button key={g} id={`play-${g}`} className="btn ghost play" aria-haspopup="dialog" onClick={() => show({ t: "game", id: g })}>{GAMES[g].play}</button>);
@@ -126,5 +121,5 @@ function Opening({ id, children }: { id: RegionId; children: ReactNode }) {
 /** One of the seven animals in the margins. */
 export function Creature({ id, side = "left" }: { id: string; side?: "left" | "right" }) {
   const { show } = useHalls(), m = MARGINALIA.find((q) => q.id === id)!;
-  return <button className={`creature ${side}`} aria-label={m.name} aria-haspopup="dialog" onClick={() => { sound.play("magic"); show({ t: "margin", id }); }}><Cut name={m.art} h={56} /></button>;
+  return <button className={`creature ${side}`} aria-label={m.name} aria-haspopup="dialog" onClick={() => { show({ t: "margin", id }); }}><Cut name={m.art} h={56} /></button>;
 }

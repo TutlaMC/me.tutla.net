@@ -16,9 +16,10 @@ npm run build && npm start
 | `MUNS`, `SERVICE`, `COURSES`, `SKILL_ROLL` in that file | Model UN record, staff experience, courses and skills. Add an entry and every page shows it |
 | `src/app/page.tsx` | The scroll, as it looks with everything closed |
 | `src/ui/halls.tsx` | What opens where: sections, games, their buttons and links (`/#square-open`, `/#play-stage`) and the Back button |
+| `src/data/songs.ts` | The playlist of the music cloud: Apple Music links, whose official previews are played, or files of your own in `public/music` |
 | `src/ui/Story.tsx` | The story: scrolling down carries it sideways until it ends |
 | `src/ui/rooms/`, `src/ui/games/` | The opened sections and the games. Loaded only when opened |
-| `src/game/` | The toy script, sound and the 3D hall |
+| `src/game/` | The toy script and the 3D hall |
 | `src/proxy.ts`, `next.config.ts` | Content security policy and security headers |
 | `scripts/build-art.py` | Collects cutouts from the Tutla Medieval Asset Library into `public/art` |
 
@@ -33,6 +34,6 @@ node scripts/play.mjs stage        # plays one part in Chromium
 node scripts/perf.mjs              # weight and frame times; needs a production server on port 3100
 ```
 
-`play.mjs` parts: open, history, book, square, story, work, accolades, experience, anvil, relics, stage, case, creatures, phone, phone2, phone3, pages.
+`play.mjs` parts: open, history, book, square, story, work, accolades, experience, anvil, relics, stage, case, music, creatures, phone, phone2, phone3, phone4, pages.
 
 The map this site used to be is in git, up to commit `436e1c8`.

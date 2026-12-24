@@ -1,4 +1,13 @@
 {
+ "cloud": {
+  "id": "cloud-maciejowski-bible-1",
+  "work": "Maciejowski Bible",
+  "date": "c. 1244-1254",
+  "folio": "fol. 4r",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:Maciejowski_Bible_-_Morgan_Library_%26_Museum_MS_M.638,_fol._4r.jpg",
+  "licence": "Public domain"
+ },
  "rider": {
   "id": "horse-bayeux-tapestry-6",
   "work": "Bayeux Tapestry",

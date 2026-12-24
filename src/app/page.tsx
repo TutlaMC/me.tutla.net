@@ -7,6 +7,8 @@ import { describe } from "@/data/words";
 import { picUrl } from "@/data/pic";
 import { getStats } from "@/lib/stats";
 import { Directory } from "@/ui/Directory";
+import { getTracks } from "@/lib/songs";
+import { Music } from "@/ui/Music";
 import { Service } from "@/ui/Service";
 import { Story } from "@/ui/Story";
 import { Bar, Creature, Halls, Room } from "@/ui/halls";
@@ -35,7 +37,7 @@ const WON = ["coding", "iimun", "olympiad", "typing"];
 const BEST = [["manhunt"], ["ctml", "tums"], ["riddance"], ["assistant"], ["tuskcord"]];
 
 export default async function Scroll() {
-  const stats = await getStats(), won = WON.map((id) => ACCOLADES.find((a) => a.id === id)!), rest = ACCOLADES.filter((a) => !WON.includes(a.id));
+  const [stats, tracks] = await Promise.all([getStats(), getTracks()]), won = WON.map((id) => ACCOLADES.find((a) => a.id === id)!), rest = ACCOLADES.filter((a) => !WON.includes(a.id));
   const best = BEST.map((ids) => ids.map((id) => PROJECTS.find((p) => p.id === id)!)), wards = REGIONS.filter((r) => r.ward), others = (id: string) => PROJECTS.filter((p) => p.region === id && !BEST.flat().includes(p.id));
   return (
     <Halls stats={stats}><main className="scroll">
@@ -98,6 +100,7 @@ export default async function Scroll() {
         <Room id="ravens"><ul className="posts">{CONTACT.map((c) => <li key={c.name}><a href={c.url}><Pic name="bird" /><span><b>{c.name}</b><small>{c.note}</small></span></a></li>)}</ul></Room>
         <footer><Pic name="o_flourish" /><p>Well thanks for bothering. <i>Magnum opus</i> to <Link href="/credits">whoever deserves it</Link>.</p></footer>
       </div></section>
+      <Music tracks={tracks} />
     </main></Halls>
   );
 }

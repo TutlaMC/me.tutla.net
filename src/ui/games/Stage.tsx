@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { sound } from "@/game/audio";
 import { ScriptError, SUMMONS, parse, run } from "@/game/script";
 import { Cut } from "../bits";
 
@@ -16,15 +15,15 @@ export default function Stage() {
   const runId = useRef(0); useEffect(() => () => { runId.current = -1; }, []);
   const perform = async () => {
     const id = ++runId.current; setErr(null); setSay(""); setBeast(""); setX(0); setMove("");
-    let acts; try { acts = run(parse(src), msg); } catch (e) { if (e instanceof ScriptError) { setErr(e); sound.play("thud"); return; } throw e; }
+    let acts; try { acts = run(parse(src), msg); } catch (e) { if (e instanceof ScriptError) { setErr(e); return; } throw e; }
     setBusy(true); const rest = (ms: number) => new Promise((r) => setTimeout(r, ms)); let px = 0;
     if (!acts.length) setSay("(The scribe has nothing to do.)");
     for (const a of acts) {
       if (runId.current !== id) return;
-      if (a.do === "say") { setSay(a.text); sound.play("page"); await rest(700 + a.text.length * 32); }
-      else if (a.do === "walk") { px = Math.max(-3, Math.min(3, px + a.dir)); setX(px); setMove("walk"); sound.play("hoof"); await rest(520); }
-      else if (a.do === "summon") { setBeast(a.what); sound.play("magic"); await rest(1100); }
-      else { setMove(""); await rest(20); setMove(a.do); if (a.do === "jump") sound.play("thud"); await rest(620); }
+      if (a.do === "say") { setSay(a.text); await rest(700 + a.text.length * 32); }
+      else if (a.do === "walk") { px = Math.max(-3, Math.min(3, px + a.dir)); setX(px); setMove("walk"); await rest(520); }
+      else if (a.do === "summon") { setBeast(a.what); await rest(1100); }
+      else { setMove(""); await rest(20); setMove(a.do); await rest(620); }
       if (runId.current === id) setMove("");
     }
     if (runId.current !== id) return; setBusy(false);

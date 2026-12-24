@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import { inRegion } from "@/data/realm";
-import { sound } from "@/game/audio";
 import { Cut, ProjectBody } from "../bits";
 import type { Stats } from "@/data/realm";
 
@@ -20,8 +19,8 @@ const PEOPLE = [
 
 export default function Case({ stats }: { stats: Stats }) {
   const [seen, setSeen] = useState<string[]>([]), [at, setAt] = useState<string | null>(null), [said, setSaid] = useState<string | null>(null), clue = CLUES.find((c) => c.id === at), who = PEOPLE.find((p) => p.id === said), solved = said === "guard", ready = seen.length === CLUES.length;
-  const look = (id: string) => { setAt(id); sound.play("page"); setSeen((s) => (s.includes(id) ? s : [...s, id])); };
-  const accuse = (id: string) => { setSaid(id); if (id === "guard") sound.play("cheer"); else sound.play("lose"); };
+  const look = (id: string) => { setAt(id); setSeen((s) => (s.includes(id) ? s : [...s, id])); };
+  const accuse = (id: string) => setSaid(id);
   return (
     <>
       <div className="case">
@@ -31,7 +30,7 @@ export default function Case({ stats }: { stats: Stats }) {
         <div><h3>Who took it?</h3><ul className="people">{PEOPLE.map((p) => <li key={p.id} className={said === p.id ? (solved ? "right" : "wrong") : ""}><Cut name={p.art} h={92} /><div><b>{p.name}</b><p>{p.text}</p><button className="btn small ghost" disabled={!ready || solved} onClick={() => accuse(p.id)}>Accuse</button></div></li>)}</ul></div>
       </div>
       <p className="call" role="status">{solved ? "The night guard confesses at once. The bell rang every hour, right above the bed, for eleven years. It is under the blankets." : who ? who.no : ready ? "You have seen everything there is. Name somebody." : `${seen.length} of ${CLUES.length} clues seen.`}</p>
-      {inRegion("games").map((p) => <section key={p.id} className="benches one"><article><div className="kiln" aria-hidden><Cut name={p.art} h={170} /></div><div><ProjectBody p={p} stats={stats} /><p className="quiet">The real cases are harder, and there is a new one every day.</p></div></article></section>)}
+      {inRegion("games").map((p) => <section key={p.id} className="benches one"><article><div className="kiln" aria-hidden><Cut name={p.art} h={170} /></div><div><ProjectBody p={p} stats={stats} /><p className="quiet">(the real cases are harder; there's a new one every day)</p></div></article></section>)}
     </>
   );
 }

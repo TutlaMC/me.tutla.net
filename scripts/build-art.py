@@ -11,6 +11,7 @@ from pathlib import Path
 from PIL import Image
 
 PICKS = """
+cloud cloud-maciejowski-bible-1 256
 rider horse-bayeux-tapestry-6 R
 keep castle-arms-and-armour-in-medieval-mini-4
 tourney tent-maciejowski-bible-1

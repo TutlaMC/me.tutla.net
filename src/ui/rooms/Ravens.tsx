@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import { CONTACT, EMAIL } from "@/data/realm";
-import { sound } from "@/game/audio";
 import { Cut } from "../bits";
 
 export default function Ravens() {
@@ -13,7 +12,7 @@ export default function Ravens() {
       <section className="letter"><h3>Write a letter</h3>
         <label className="field">Concerning<input maxLength={90} value={subject} onChange={(e) => setSubject(e.target.value)} /></label>
         <label className="field">Your words<textarea rows={6} maxLength={1200} value={text} onChange={(e) => setText(e.target.value)} placeholder="To the keeper of this realm," /></label>
-        <a className="btn" href={href} onClick={() => { setFly((f) => f + 1); sound.play("magic"); }}>Seal it and send the raven</a>
+        <a className="btn" href={href} onClick={() => setFly((f) => f + 1)}>Seal it and send the raven</a>
         {fly > 0 && <div className="flight" key={fly} aria-hidden><Cut name="flyer" h={90} /></div>}
       </section>
     </div>

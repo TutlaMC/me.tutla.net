@@ -1,7 +1,6 @@
 "use client";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { CRAFTS, INTRO, NUMBERS, PROJECTS } from "@/data/realm";
-import { sound } from "@/game/audio";
 import { Cut } from "../bits";
 import type { RoomProps } from "../halls";
 
@@ -20,7 +19,7 @@ export default function Book({ stats }: RoomProps) {
     <><h3>My trades</h3><ul className="crafts">{CRAFTS.map((c) => <li key={c.name}>{c.name}</li>)}</ul><a className="btn" href="#skills">See the skills</a></>,
     <><h3>Where to go next</h3><p><i>Imagine you're looking around a city.</i> This portfolio is meant to be a medieval themed city of my work. Everything is arranged via sites around the square, languages by the cathedral, mods in the Minecraft Quarter. </p><p>Well, thanks for bothering to look I suppose</p><p style={{ textAlign: "right" }}>- TutlaMC</p></>,
   ];
-  const leaves = Math.ceil(pages.length / 2), go = (d: number) => { const n = Math.max(0, Math.min(leaves, turned + d)); if (n !== turned) { setTurned(n); sound.play("page"); } };
+  const leaves = Math.ceil(pages.length / 2), go = (d: number) => { const n = Math.max(0, Math.min(leaves, turned + d)); if (n !== turned) { setTurned(n); } };
   return (
     <>
         <div className="book" style={{ ["--t" as string]: turned }} onKeyDown={(e) => { if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); }}>

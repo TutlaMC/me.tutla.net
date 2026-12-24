@@ -2,14 +2,13 @@
 import { useEffect, useRef, useState } from "react";
 import { ACCOLADES, type Stats } from "@/data/realm";
 import type { Hall as HallEngine } from "@/game/hall";
-import { sound } from "@/game/audio";
 
 export default function Relics({ stats }: { stats: Stats }) {
   const cv = useRef<HTMLCanvasElement>(null), eng = useRef<HallEngine | null>(null), [near, setNear] = useState(0), [held, setHeld] = useState<number | null>(null), [flat, setFlat] = useState(false);
-  const pick = (i: number) => { if (i < 0) { setHeld(null); sound.play("thud"); return; } setHeld(i); eng.current?.hold(i); sound.play("discover"); }, pickRef = useRef(pick); useEffect(() => { pickRef.current = pick; });
+  const pick = (i: number) => { if (i < 0) { setHeld(null); return; } setHeld(i); eng.current?.hold(i); }, pickRef = useRef(pick); useEffect(() => { pickRef.current = pick; });
   useEffect(() => { let dead = false; void import("@/game/hall").then(({ Hall: H }) => { if (dead || !cv.current) return; try { eng.current = new H(cv.current, ACCOLADES, { near: setNear, pick: (i) => pickRef.current(i) }); } catch { setFlat(true); } }).catch(() => setFlat(true)); return () => { dead = true; eng.current?.destroy(); eng.current = null; }; }, []);
   const a = held !== null ? ACCOLADES[held] : null;
-  const step = (d: number) => { const n = Math.max(0, Math.min(ACCOLADES.length - 1, near + d)); if (eng.current) { eng.current.held = null; eng.current.goto(n); } setHeld(null); sound.play("hoof"); };
+  const step = (d: number) => { const n = Math.max(0, Math.min(ACCOLADES.length - 1, near + d)); if (eng.current) { eng.current.held = null; eng.current.goto(n); } setHeld(null); };
   return (
     <>
       {!flat && <div className="hall"><canvas ref={cv} aria-label="The great hall. Use the buttons below to walk and to lift relics." />

@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import { SERVICE } from "@/data/realm";
-import { sound } from "@/game/audio";
 
 const ORDERS = [["members", "Largest"], ["months", "Longest"], ["promoted", "Most promoted"]] as const;
 export function Service() {
@@ -9,7 +8,7 @@ export function Service() {
   const list = [...SERVICE].sort((a, b) => (b[by] ?? 0) - (a[by] ?? 0));
   return (
     <>
-      <div className="chips" role="group" aria-label="Sort by">{ORDERS.map(([k, l]) => <button key={k} aria-pressed={by === k} onClick={() => { setBy(k); sound.play("click"); }}>{l}</button>)}</div>
+      <div className="chips" role="group" aria-label="Sort by">{ORDERS.map(([k, l]) => <button key={k} aria-pressed={by === k} onClick={() => setBy(k)}>{l}</button>)}</div>
       <ol className="service">{list.map((s, i) => {
         // Banner length follows the chosen order. Members span five orders of magnitude, so that one is logarithmic.
         const v = s[by] ?? 0, top = list[0][by] ?? 1, w = by === "members" ? Math.log10(v + 1) / Math.log10(top + 1) : v / top;
