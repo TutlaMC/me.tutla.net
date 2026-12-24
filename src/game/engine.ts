@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import ART from "@/data/art.json";
-import { MARKS } from "@/data/landmarks";
+import type { Mark } from "@/data/landmarks";
 import { atlasUrl } from "@/data/pic";
 import { MARGINALIA, PROJECTS, REGIONS, WORLD, type RegionId } from "@/data/realm";
 import { FIELD, GATES, PLAZA, WALL, WASH, wallDistance } from "./city";
@@ -69,7 +69,7 @@ export class Engine {
   paused = false; calm = false;
   pins: { id: string; x: number; z: number }[] = [];
   seen = new Set<string>(); foundMargins = new Set<string>();
-  fps = 60;
+  fps = 60; private marks: Mark[];
   /** While the title card covers the lower half of a tall screen, the map sits above it. */
   titled = true; private raise = 0;
   /** Projects lit up from the Guildhall anvil. */
@@ -86,13 +86,13 @@ export class Engine {
   private off: (() => void)[] = []; private flash = 0; private W = 1; private H = 1;
   onLoad: Promise<void>;
 
-  constructor(private canvas: HTMLCanvasElement, private ev: EngineEvents, opts: { trail?: number[]; seen?: string[]; margins?: string[]; calm?: boolean; pos?: [number, number] }) {
+  constructor(private canvas: HTMLCanvasElement, private ev: EngineEvents, opts: { marks: Mark[]; trail?: number[]; seen?: string[]; margins?: string[]; calm?: boolean; pos?: [number, number] }) {
     this.few = matchMedia("(pointer:coarse)").matches; buildTerrain(); const houses = buildHouses(this.few);
-    this.calm = !!opts.calm;
+    this.calm = !!opts.calm; this.marks = opts.marks;
     this.places = [
       ...REGIONS.map((q): Place => ({ id: q.id, name: q.name, type: "region", x: q.x, z: q.z, size: q.size, region: q.id })),
       ...PROJECTS.map((q): Place => ({ id: q.id, name: q.name, type: "project", x: q.x, z: q.z, size: q.size, region: q.region })),
-      ...MARKS.map((q): Place => ({ id: q.id, name: q.name, type: "mark", x: q.x, z: q.z, size: q.size, region: q.opens?.region })),
+      ...opts.marks.map((q): Place => ({ id: q.id, name: q.name, type: "mark", x: q.x, z: q.z, size: q.size, region: q.opens?.region })),
       ...MARGINALIA.map((q): Place => ({ id: q.id, name: q.name, type: "margin", x: q.x, z: q.z, size: 2.4 })),
     ];
     opts.seen?.forEach((s) => this.seen.add(s)); opts.margins?.forEach((s) => this.foundMargins.add(s));
@@ -198,7 +198,7 @@ export class Engine {
     const clear = (x: number, z: number, r: number) => this.places.every((p) => (p.x - x) ** 2 + (p.z - z) ** 2 > (p.size * 0.55 + r) ** 2) && ROADS.every((l) => l.pts.every((p, i) => i % 2 || (p[0] - x) ** 2 + (p[1] - z) ** 2 > 3.4));
     for (const q of REGIONS) b.add({ art: q.art, x: q.x, y: groundAt(q.x, q.z), z: q.z, h: q.size, kind: FLAG });
     for (const q of PROJECTS) b.add({ art: q.art, x: q.x, y: groundAt(q.x, q.z), z: q.z, h: q.size, kind: FLAG });
-    for (const q of MARKS) if (q.of !== "contact") b.add({ art: q.art, x: q.x, y: groundAt(q.x, q.z), z: q.z, h: q.size, kind: q.of === "house" || q.of === "craft" || q.of === "gate" ? FLAG : 0 });
+    for (const q of this.marks) if (q.of !== "contact") b.add({ art: q.art, x: q.x, y: groundAt(q.x, q.z), z: q.z, h: q.size, kind: q.of === "house" || q.of === "craft" || q.of === "gate" ? FLAG : 0 });
     for (const q of houses) b.add({ art: q.art, /* a wide house is not also a tall one */ x: q.x, y: groundAt(q.x, q.z) - 0.05, z: q.z, h: q.h / Math.max(1, (art[q.art].w / art[q.art].h) * 0.95), flip: q.flip, kind: FLAG });
     WALL.forEach(([x, z], i) => { if (!GATES.includes(i)) b.add({ art: "walltower", x, y: groundAt(x, z) - 0.3, z: z + 0.3, h: 8, kind: FLAG }); });
     for (const [a, x, z, h] of [["well", 27, 27, 2.4], ["windmill", 24, 82, 7], ["windmill", -40, 82, 7], ["fire", -66, 18, 1.8], ["fire", -45, 41, 1.6], ["fire", -104, 57, 1.8], ["stall1", -5, 11, 2.2], ["stall2", 6, 18, 2.2], ["stall1", -4, 19, 2.2], ["stall2", 52, -10, 2], ["stall1", 76, 15, 2], ["c_wood2", -20, 84, 4], ["c_wood2", -84, 76, 4], ["c_wood2", 60, 80, 4], ["outlands", -76, 80, 3.4]] as const) b.add({ art: a, x, y: groundAt(x, z), z, h, kind: FLAG });
@@ -244,7 +244,7 @@ export class Engine {
     const add = (x: number, y: number, z: number, s: number) => { pts.push(x, y, z); size.push(s); ph.push(pts.length); };
     for (const q of REGIONS) { add(q.x - q.size * 0.32, groundAt(q.x, q.z) + 1.3, q.z + 0.6, 2.8); add(q.x + q.size * 0.32, groundAt(q.x, q.z) + 1.3, q.z + 0.6, 2.8); }
     for (const q of PROJECTS) if (q.status !== "ruin") add(q.x + q.size * 0.2, groundAt(q.x, q.z) + 1, q.z + 0.5, 1.9);
-    houses.forEach((q, i) => { if (i % 3 === 0) add(q.x + 0.4, groundAt(q.x, q.z) + 0.9, q.z + 0.3, 1.2); }); for (const q of MARKS) if (q.of === "gate" || q.of === "house" || q.of === "craft") add(q.x, groundAt(q.x, q.z) + 1.2, q.z + 0.5, 2.4);
+    houses.forEach((q, i) => { if (i % 3 === 0) add(q.x + 0.4, groundAt(q.x, q.z) + 0.9, q.z + 0.3, 1.2); }); for (const q of this.marks) if (q.of === "gate" || q.of === "house" || q.of === "craft") add(q.x, groundAt(q.x, q.z) + 1.2, q.z + 0.5, 2.4);
     for (const [x, z] of [[-66, 18], [-45, 41], [-104, 57]]) add(x, groundAt(x, z) + 0.8, z + 0.3, 4);
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3)); g.setAttribute("aSize", new THREE.Float32BufferAttribute(size, 1)); g.setAttribute("aPhase", new THREE.Float32BufferAttribute(ph, 1));
     const m = new THREE.Points(g, new THREE.ShaderMaterial({ vertexShader: glowVert, fragmentShader: glowFrag, uniforms: this.U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); m.frustumCulled = false; m.renderOrder = 4; this.scene.add(m);
@@ -477,7 +477,7 @@ export class Engine {
     { const n = this.flash > 0 ? 5 : 1; this.flash = Math.max(0, this.flash - dt); for (let i = 0; i < n; i++) { const a = T * 0.3 + i * 1.25, cx = i || this.flash > 0 ? r.x : 110, cz = i || this.flash > 0 ? r.z : -72; b.add({ art: i % 2 ? "griffin" : "dragon", x: cx + Math.cos(a) * (n > 1 ? 11 : 20), y: 15 + Math.sin(T * 0.9 + i) * 1.4, z: cz + Math.sin(a) * (n > 1 ? 7 : 12), h: 5.5, flip: (Math.sin(a) > 0 ? -1 : 1) * art.dragon.face, lean: Math.sin(T * 1.4 + i) * 0.1, kind: AIR }); } }
     const cs = smooth(0.42, 0.7, z); if (cs > 0.01) for (let i = 0; i < 9; i++) { const x = ((i * 57 + T * (this.calm ? 0 : 0.9 + (i % 3) * 0.3)) % 380) - 190, zz = -96 + ((i * 53) % 192); b.add({ art: "cloud", x, y: 12, z: zz, h: (8 + (i % 3) * 3) * cs, kind: AIR }); }
     for (const m of MARGINALIA) { const found = this.foundMargins.has(m.id); b.add({ art: m.art, x: m.x, y: groundAt(m.x, m.z) + (found ? 0 : Math.abs(Math.sin(T * 2.2 + m.x)) * 0.12), z: m.z, h: 2.1, lean: Math.sin(T * 1.6 + m.x) * 0.06 }); }
-    for (const m of MARKS) if (m.of === "contact") b.add({ art: "bird", x: m.x, y: groundAt(m.x, m.z) + 0.2 + Math.max(0, Math.sin(T * 2.6 + m.i * 2)) * 0.3, z: m.z, h: m.size, flip: m.i % 2 ? 1 : -1, lean: Math.sin(T * 2 + m.i) * 0.05 });
+    for (const m of this.marks) if (m.of === "contact") b.add({ art: "bird", x: m.x, y: groundAt(m.x, m.z) + 0.2 + Math.max(0, Math.sin(T * 2.6 + m.i * 2)) * 0.3, z: m.z, h: m.size, flip: m.i % 2 ? 1 : -1, lean: Math.sin(T * 2 + m.i) * 0.05 });
     for (const id of this.beacons) { const p = this.places.find((q) => q.id === id); if (p) b.add({ art: "sun", x: p.x, y: groundAt(p.x, p.z) + p.size + 1.2 + Math.sin(T * 2 + p.x) * 0.4, z: p.z, h: 3.4 * big * (1 + Math.sin(T * 4) * 0.06), lean: T * 0.6, kind: AIR }); }
     for (const p of this.pins) b.add({ art: "p_horn", page: 2, x: p.x, y: groundAt(p.x, p.z) + 0.3, z: p.z, h: 2 * big, kind: FLAG, lean: Math.sin(T * 2) * 0.05 });
     b.flush();

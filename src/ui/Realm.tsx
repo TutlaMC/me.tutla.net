@@ -1,9 +1,9 @@
 "use client";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { picUrl } from "@/data/pic";
-import { MARKS, markOf } from "@/data/landmarks";
+import { MARKS, markOf, milestones } from "@/data/landmarks";
 import { MARGINALIA, PROJECTS, QUESTS, REGIONS, type RegionId, type Stats } from "@/data/realm";
 import type { Engine, Place, Weather } from "@/game/engine";
 import { sound } from "@/game/audio";
@@ -33,6 +33,7 @@ const ENCOUNTERS = [
 ] as const;
 
 export default function Realm({ stats }: { stats: Stats }) {
+  const marks = useMemo(() => [...MARKS, ...milestones(stats.story)], [stats.story]);
   const canvas = useRef<HTMLCanvasElement>(null), eng = useRef<Engine | null>(null), strip = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false), [broken, setBroken] = useState(false), [begun, setBegun] = useState(false);
   const [open, setOpen] = useState<Open>(null), [near, setNear] = useState<Place | null>(null), [riding, setRiding] = useState<Place | null>(null);
@@ -45,7 +46,7 @@ export default function Realm({ stats }: { stats: Stats }) {
     sound.play("page");
     if (p.type === "region") setOpen({ t: "region", id: p.id as RegionId });
     else if (p.type === "project") setOpen({ t: "project", id: p.id });
-    else if (p.type === "mark") { const m = markOf(p.id)!; setOpen(m.of === "house" ? { t: "region", id: m.opens!.region, view: m.opens!.view } : { t: "mark", id: p.id }); }
+    else if (p.type === "mark") { const m = markOf(p.id, marks)!; setOpen(m.of === "house" ? { t: "region", id: m.opens!.region, view: m.opens!.view } : { t: "mark", id: p.id }); }
     else if (p.type === "margin") { if (!getSave().margins.includes(p.id)) { earn(5); sound.play("magic"); } eng.current?.foundMargins.add(p.id); collect("margins", p.id); setOpen({ t: "margin", id: p.id }); }
     else { update((s) => ({ pins: s.pins.filter((q) => q.id !== p.id) })); }
   }, []);
@@ -67,10 +68,10 @@ export default function Realm({ stats }: { stats: Stats }) {
           pin: (x, z) => { if (!begunRef.current) return; const id = `pin${Date.now()}`; update((q) => ({ pins: [...q.pins.slice(-7), { id, x: Math.round(x), z: Math.round(z) }] })); sound.play("thud"); },
           blocked: () => toast("No dry way there", "Your horse looks at the water, then at you."),
           step: () => sound.play("hoof"),
-        }, { trail: s.trail, seen: s.seen, margins: s.margins, pos: s.pos, calm: matchMedia("(prefers-reduced-motion: reduce)").matches });
+        }, { marks, trail: s.trail, seen: s.seen, margins: s.margins, pos: s.pos, calm: matchMedia("(prefers-reduced-motion: reduce)").matches });
       } catch (e) { console.warn("WebGL is not available", e); setBroken(true); return; }
       eng.current = made; if (process.env.NODE_ENV === "development") (window as unknown as { realm: Engine }).realm = made;
-      REGIONS.concat().forEach((r) => made!.setLabel(r.id, document.getElementById(`l-${r.id}`))); [...PROJECTS, ...MARKS].forEach((p) => made!.setLabel(p.id, document.getElementById(`l-${p.id}`)));
+      REGIONS.concat().forEach((r) => made!.setLabel(r.id, document.getElementById(`l-${r.id}`))); [...PROJECTS, ...marks].forEach((p) => made!.setLabel(p.id, document.getElementById(`l-${p.id}`)));
       made.pins = s.pins; made.setArms(drawBanner(s.arms));
       made.onLoad.then(() => { if (!dead) setReady(true); }).catch(() => setBroken(true));
       // The compass strip and map state follow the camera without re-rendering.
@@ -131,7 +132,7 @@ export default function Realm({ stats }: { stats: Stats }) {
   if (broken) return (
     <main className="fallback"><Cut name="keep" h={220} eager /><h1>The map will not unroll here</h1><p>This device could not start the 3D realm. The whole portfolio is also written out as a plain page.</p><Link className="btn" href="/scroll">Read the scroll</Link></main>
   );
-  const toy = open?.t === "region" ? REGIONS.find((r) => r.id === open.id)! : null, Toy = toy && TOYS[toy.id], proj = open?.t === "project" ? PROJECTS.find((p) => p.id === open.id)! : null, mark = open?.t === "mark" ? markOf(open.id)! : null, marg = open?.t === "margin" ? MARGINALIA.find((m) => m.id === open.id)! : null;
+  const toy = open?.t === "region" ? REGIONS.find((r) => r.id === open.id)! : null, Toy = toy && TOYS[toy.id], proj = open?.t === "project" ? PROJECTS.find((p) => p.id === open.id)! : null, mark = open?.t === "mark" ? markOf(open.id, marks)! : null, marg = open?.t === "margin" ? MARGINALIA.find((m) => m.id === open.id)! : null;
   return (
     <main className={`realm${begun ? " begun" : ""}${ready ? " ready" : ""}`}>
       <h1 className="sr">TutlaMC, a portfolio you can ride through</h1>
@@ -140,7 +141,7 @@ export default function Realm({ stats }: { stats: Stats }) {
       <div className="labels" hidden={!begun}>
         {REGIONS.map((r) => label(r.id, r.name, r.kind, "region", r.id))}
         {PROJECTS.map((p) => label(p.id, p.name, p.kind, `project ${p.status ?? ""}`, p.region))}
-        {MARKS.map((m) => label(m.id, m.name, m.sub, "mark", m.opens?.region ?? "square"))}
+        {marks.map((m) => label(m.id, m.name, m.sub, "mark", m.opens?.region ?? "square"))}
         {save.pins.map((p) => <button key={p.id} id={`l-${p.id}`} data-on="0" className="label pin" onClick={() => update((s) => ({ pins: s.pins.filter((q) => q.id !== p.id) }))} aria-label="Remove this mark"><span>Your mark</span><small>Remove</small></button>)}
       </div>
 
@@ -183,7 +184,7 @@ export default function Realm({ stats }: { stats: Stats }) {
       {proj && <Dialog label={proj.name} onClose={close} className="card"><Cut name={proj.art} h={150} className={`card-art ${proj.status ?? ""}`} eager /><ProjectBody p={proj} stats={stats} /></Dialog>}
       {mark && <Dialog label={mark.name} onClose={close} className="card"><MarkBody m={mark} stats={stats} onOpen={(o) => setOpen({ t: "region", id: o.region, view: o.view })} /></Dialog>}
       {marg && <Dialog label={marg.name} onClose={close} className="card"><Cut name={marg.art} h={190} className="card-art bob" eager /><p className="kind">Marginalia, {save.margins.length} of {MARGINALIA.length}</p><h3>{marg.name}</h3><p>{marg.note}</p></Dialog>}
-      {open?.t === "menu" && <Dialog label="Menu" onClose={close} className="wide menu"><Menu tab={open.tab} setTab={(tab) => setOpen({ t: "menu", tab })} stats={stats} onProject={(id) => setOpen({ t: "project", id })} onTravel={(id) => travel(id)} onRide={(id) => { setOpen(null); eng.current?.rideTo(id); }} explored={() => eng.current?.explored() ?? 0} hour={hour} setHour={setTime} weather={weather} setWeather={(w) => { ownWeather.current = false; setWeather(w); }} revealAll={() => { eng.current?.revealAll(); toast("The map is whole", "All its ink at once."); }} onEnding={() => setOpen({ t: "ending" })} /></Dialog>}
+      {open?.t === "menu" && <Dialog label="Menu" onClose={close} className="wide menu"><Menu marks={marks} tab={open.tab} setTab={(tab) => setOpen({ t: "menu", tab })} stats={stats} onProject={(id) => setOpen({ t: "project", id })} onTravel={(id) => travel(id)} onRide={(id) => { setOpen(null); eng.current?.rideTo(id); }} explored={() => eng.current?.explored() ?? 0} hour={hour} setHour={setTime} weather={weather} setWeather={(w) => { ownWeather.current = false; setWeather(w); }} revealAll={() => { eng.current?.revealAll(); toast("The map is whole", "All its ink at once."); }} onEnding={() => setOpen({ t: "ending" })} /></Dialog>}
       {open?.t === "ending" && <Dialog label="The last page" onClose={() => { close(); eng.current?.celebrate(); sound.play("win"); }} className="card ending"><Cut name="dragon" h={170} className="card-art bob" eager /><p className="kind">The last page</p><h3>Here be the maker</h3><p>You rode every road, beat the innkeeper and spoke to the snail. There is nothing left to unlock, so here is the truth of it: every house on this map is something that was built, broken, and mostly fixed again.</p><p>If you would like to build something together, the ravens are fed and waiting.</p><div className="links"><button className="btn" onClick={() => travel("ravens", true)}>To the Raven Post</button><button className="btn ghost" onClick={() => { close(); eng.current?.celebrate(); sound.play("cheer"); }}>Release the dragons</button></div></Dialog>}
     </main>
   );

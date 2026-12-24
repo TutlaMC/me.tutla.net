@@ -11,6 +11,8 @@ npm run build && npm start
 | Where | What |
 |---|---|
 | `src/data/realm.ts` | Every project, place, accolade and quest. Edit this to change the content |
+| `src/data/story.ts` | Reads the studio timeline from tutla.net/llms.txt, hourly. Edit it in `lib/about.ts` of tutla.net, not here |
+| `src/data/words.ts` | Project descriptions: GitHub description, else README intro, tutla.net or Modrinth, hourly. `desc` in `realm.ts` is only the saved copy |
 | `src/data/landmarks.ts` | Map spots for everything that is not a project: skills, courses, staff work, awards, contacts, gates. Made from the lists in `realm.ts` |
 | `src/game/city.ts` | The city plan: wall, gates, streets, district colours and roofs |
 | `MUNS`, `SERVICE`, `COURSES`, `SKILL_ROLL` in that file | Model UN record, staff experience, courses and skills. Add an entry and every page shows it |

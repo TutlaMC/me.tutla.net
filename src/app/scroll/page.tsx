@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import ART from "@/data/art.json";
-import { ACCOLADES, CONTACT, COURSES, CRAFTS, EMAIL, INTRO, MUNS, NUMBERS, PROJECTS, REGIONS, SERVICE, SKILL_ROLL, TIMELINE, type Project, type Stats } from "@/data/realm";
+import { ACCOLADES, CONTACT, COURSES, CRAFTS, EMAIL, INTRO, MUNS, NUMBERS, PROJECTS, REGIONS, SERVICE, SKILL_ROLL, type Project, type Stats } from "@/data/realm";
+import { storyArt } from "@/data/story";
+import { describe } from "@/data/words";
 import { picUrl } from "@/data/pic";
 import { getStats } from "@/lib/stats";
 import { Directory } from "./Directory";
@@ -62,7 +64,7 @@ export default async function Scroll() {
 
       <section id="work" className="leaf-work"><div className="wrap">
         <Illuminated word="Finest work" initial="i_f" />
-        {best.map((p, i) => <article key={p.id} className={i % 2 ? "spread flip" : "spread"}><div className={`plate f${i % 4}`}><Pic name={p.art} /></div><div><h3>{p.name}</h3><p className="claim">{p.featured}</p><p>{p.desc}</p><p className="meta">{facts(p, stats)}</p><To p={p} btn /></div></article>)}
+        {best.map((p, i) => <article key={p.id} className={i % 2 ? "spread flip" : "spread"}><div className={`plate f${i % 4}`}><Pic name={p.art} /></div><div><h3>{p.name}</h3><p className="claim">{p.featured}</p><p>{describe(p, stats)}</p><p className="meta">{facts(p, stats)}</p><To p={p} btn /></div></article>)}
       </div></section>
 
       <section id="service" className="leaf-service"><div className="wrap">
@@ -77,18 +79,18 @@ export default async function Scroll() {
 
       <section id="projects" className="leaf-projects"><div className="wrap">
         <Illuminated word="Directory of works" initial="i_d">Everything else, by the quarter of the city it stands in. The five above are not repeated here.</Illuminated>
-        <Directory groups={wards.filter((r) => others(r.id).length).map((r) => { const mine = others(r.id); return { id: r.id, name: r.kind, count: mine.length, body: <><header><Pic name={r.art} /><h3>{r.name}</h3></header><ul>{mine.map((p) => <li key={p.id}><h4>{p.name}{p.status && <small>{{ ruin: "offline", fork: "fork", retired: "retired" }[p.status]}</small>}</h4><p>{p.desc}</p><p className="meta">{facts(p, stats)}</p><To p={p} /></li>)}</ul></> }; })} />
+        <Directory groups={wards.filter((r) => others(r.id).length).map((r) => { const mine = others(r.id); return { id: r.id, name: r.kind, count: mine.length, body: <><header><Pic name={r.art} /><h3>{r.name}</h3></header><ul>{mine.map((p) => <li key={p.id}><h4>{p.name}{p.status && <small>{{ ruin: "offline", fork: "fork", retired: "retired" }[p.status]}</small>}</h4><p>{describe(p, stats)}</p><p className="meta">{facts(p, stats)}</p><To p={p} /></li>)}</ul></> }; })} />
       </div></section>
 
       <section id="story" className="leaf-story"><div className="wrap">
         <Illuminated word="The story so far" initial="i_t" />
-        <ol className="frieze">{TIMELINE.map((t) => <li key={t.title}><p className="year">{t.year}</p><Pic name={t.art} /><h3>{t.title}</h3><p>{t.desc}</p></li>)}</ol>
+        <ol className="frieze">{stats.story.map((t, i, l) => <li key={i}><p className="year">{t.year}</p><Pic name={storyArt(i, l.length)} /><h3>{t.title}</h3><p>{t.desc}</p></li>)}</ol>
       </div></section>
 
       <section id="contact" className="leaf-contact"><div className="wrap">
         <Illuminated word="Post a letter" initial="i_p" />
         <ul>{CONTACT.map((c) => <li key={c.name}><a href={c.url}><Pic name="bird" /><span><b>{c.name}</b><small>{c.note}</small></span></a></li>)}</ul>
-        <footer><Pic name="o_flourish" /><p>Download counts come from Modrinth{stats.live ? " and refresh hourly" : ", saved on 24 December 2026"}. The art is from medieval manuscripts, see the <Link href="/credits">credits</Link>.</p></footer>
+        <footer><Pic name="o_flourish" /><p>Download counts come from Modrinth{stats.live ? " and refresh hourly" : ", saved on 24 December 2026"}. The story comes from <a href="https://tutla.net/about">tutla.net</a>. The art is from medieval manuscripts, see the <Link href="/credits">credits</Link>.</p></footer>
       </div></section>
     </main>
   );

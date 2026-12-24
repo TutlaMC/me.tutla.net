@@ -20,3 +20,19 @@ for (let n = 0; n <= 24; n++) {
   for (const a of seats) assert.ok(a.x > w / 2 && a.x < 100 - w / 2 && a.y > w * 0.95 && a.y < 100, `a seat leaves the room with ${n} conferences`);
 }
 console.log("council ok");
+
+// The story is read from a page on tutla.net, so a changed page must give nothing rather than nonsense.
+const { SAVED_STORY, parseStory } = await import("../src/data/story.ts");
+const page = (b: string) => `# Tutla\n\n- **No** — Not: this.\n\n## Studio Timeline\n\n${b}\n\n## External Links\n\n- **No** — Nor: this.\n`;
+assert.deepEqual(parseStory(page("- **May 2024** — May Progression 2024: Shop: open. A — B.\n- **2026** — Today: Now.")), [{ year: "May 2024", title: "May Progression 2024", desc: "Shop: open. A — B." }, { year: "2026", title: "Today", desc: "Now." }]);
+for (const bad of ["", "<html>down</html>", page("nothing here"), page("- May 2024: x")]) assert.deepEqual(parseStory(bad), []);
+assert.equal(parseStory(page(SAVED_STORY.map((m) => `- **${m.year}** — ${m.title}: ${m.desc}`).join("\n"))).length, SAVED_STORY.length);
+console.log("story parser ok");
+
+// Project descriptions come from pages written for other readers, so only plain prose may get through.
+const { readmeIntro, studioWords, tidy } = await import("../src/data/words.ts");
+assert.equal(readmeIntro("# Name\n\n[![x](y)](z)\n<img src=x>\n\n```sh\nnpm i\n```\n- a list\n\n> **Bold** plugin for [Paper](u), with `code`.\n> Second one.\n\nLater."), "Bold plugin for Paper, with code. Second one.");
+for (const none of ["", "# Only a title", "| a | b |\n|---|---|", "```\ncode\n```"]) assert.equal(readmeIntro(none), "");
+assert.ok(tidy("One sentence here. ".repeat(40)).length <= 280); assert.equal(tidy(null), ""); assert.equal(tidy("x".repeat(900)), "");
+assert.deepEqual(studioWords("## Projects\n\n- **Twoice** *(Linux Exclusive)* — Linux Audio. A voice changer. For Linux [Wiki](w)\n- **CTML** — UI. Screens. [GitHub](g) · [Wiki](w)\n\n## Studio Timeline\n- **No** — a. b"), { Twoice: "A voice changer. For Linux", CTML: "Screens." });
+console.log("descriptions ok");

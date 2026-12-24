@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, type ReactNode } from "react";
 import ART from "@/data/art.json";
+import { describe } from "@/data/words";
 import { picUrl } from "@/data/pic";
 import type { Project, Stats } from "@/data/realm";
 
@@ -44,5 +45,5 @@ export function Facts({ p, stats }: { p: Project; stats: Stats }) {
 }
 
 export function ProjectBody({ p, stats }: { p: Project; stats: Stats }) {
-  return <><p className="kind">{p.kind}</p><h3>{p.name}</h3><p>{p.desc}</p><Facts p={p} stats={stats} /><Links p={p} /></>;
+  return <><p className="kind">{p.kind}</p><h3>{p.name}</h3><p>{describe(p, stats)}</p><Facts p={p} stats={stats} /><Links p={p} /></>;
 }

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode, useSyncExternalStore } from "react";
-import { CRAFTS, INTRO, NUMBERS, PROJECTS, SERVICE, TIMELINE } from "@/data/realm";
+import { CRAFTS, INTRO, NUMBERS, PROJECTS, SERVICE } from "@/data/realm";
+import { storyArt, type Moment } from "@/data/story";
 import { sound } from "@/game/audio";
 import { Cut } from "../bits";
 import type { ToyProps } from "../Realm";
@@ -27,7 +28,7 @@ export default function Keep({ stats, view: start, onTravel }: ToyProps) {
   return (
     <>
       <div className="chips">{VIEWS.map(([v, l]) => <button key={v} aria-pressed={view === v} onClick={() => show(v)}>{l}</button>)}</div>
-      {view === "tapestry" ? <Tapestry /> : view === "service" ? <Service /> : <>
+      {view === "tapestry" ? <Tapestry story={stats.story} /> : view === "service" ? <Service /> : <>
         <div className="book" style={{ ["--t" as string]: turned }} onKeyDown={(e) => { if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); }}>
           {Array.from({ length: leaves }, (_, i) => <div key={i} className={`leaf${i < turned ? " turned" : ""}`} style={{ zIndex: i < turned ? i + 1 : leaves - i }}>
             <div className="page front" inert={!flat && i !== turned} onClick={(e) => { if (!(e.target as HTMLElement).closest("button")) go(1); }}>{pages[i * 2]}</div><div className="page back" inert={!flat && i !== turned - 1} onClick={(e) => { if (!(e.target as HTMLElement).closest("button")) go(-1); }}>{pages[i * 2 + 1]}</div>
@@ -39,7 +40,7 @@ export default function Keep({ stats, view: start, onTravel }: ToyProps) {
   );
 }
 
-function Tapestry() {
+function Tapestry({ story }: { story: Moment[] }) {
   const ref = useRef<HTMLDivElement>(null), drag = useRef({ on: false, x: 0, v: 0 });
   useEffect(() => {
     const el = ref.current!; const wheel = (e: WheelEvent) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { el.scrollLeft += e.deltaY; e.preventDefault(); } }; el.addEventListener("wheel", wheel, { passive: false });
@@ -48,7 +49,7 @@ function Tapestry() {
   }, []);
   return (
     <div className="tapestry" ref={ref} tabIndex={0} role="region" aria-label="Timeline, scroll sideways" onPointerDown={(e) => { if (e.pointerType === "mouse") drag.current = { on: true, x: e.clientX, v: 0 }; }} onPointerMove={(e) => { const d = drag.current; if (d.on) { ref.current!.scrollLeft -= e.clientX - d.x; d.x = e.clientX; } }} onPointerUp={() => (drag.current.on = false)} onPointerLeave={() => (drag.current.on = false)}>
-      <ol>{TIMELINE.map((t, i) => <li key={t.title} className={i % 2 ? "in low" : "in"}><p className="year">{t.year}</p><Cut name={t.art} h={150} /><div><h3>{t.title}</h3><p>{t.desc}</p></div></li>)}</ol>
+      <ol>{story.map((t, i) => <li key={i} className={i % 2 ? "in low" : "in"}><p className="year">{t.year}</p><Cut name={storyArt(i, story.length)} h={150} /><div><h3>{t.title}</h3><p>{t.desc}</p></div></li>)}</ol>
     </div>
   );
 }

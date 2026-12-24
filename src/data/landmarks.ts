@@ -1,4 +1,5 @@
-import { ACCOLADES, CONTACT, COURSES, CRAFTS, MUNS, SERVICE, SKILL_ROLL, TIMELINE, type RegionId } from "./realm";
+import type { Moment } from "./story";
+import { ACCOLADES, CONTACT, COURSES, CRAFTS, MUNS, SERVICE, SKILL_ROLL, type RegionId } from "./realm";
 
 /**
  * Spots on the map for everything that is not a project: guild houses, courses, communities, milestones, accolades,
@@ -19,6 +20,7 @@ const row = (x0: number, z0: number, x1: number, z1: number, i: number, n: numbe
 const spot = ([x, z]: [number, number]) => ({ x, z });
 const HOUSES = ["c_blue2", "c_tall1", "c_red4", "c_red1", "c_green2", "c_pale2"], SHIELDS = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"], FLAGS = ["b1", "b2", "b3", "b4", "b5"];
 
+/** Everything that is known in advance. The milestones come on top, from `milestones`. */
 export const MARKS: Mark[] = [
   // Six guild houses in two rows, with the stalls of the skill list along the road in front.
   ...CRAFTS.map((c, i, l): Mark => ({ id: `craft-${i}`, name: c.name, sub: "Guild house", of: "craft", i, art: HOUSES[i % HOUSES.length], ...spot(row(-137, -14, -95, -14, i, l.length)), size: 6, opens: { region: "guild", view: "skills" } })),
@@ -27,7 +29,6 @@ export const MARKS: Mark[] = [
   ...COURSES.map((c, i, l): Mark => ({ id: `course-${i}`, name: c.name, sub: "Course", of: "course", i, art: "book", ...spot(row(-142, 9, -128, 9, i, l.length)), size: 2, opens: { region: "guild", view: "courses" } })),
   { id: "barracks", name: "The Barracks", sub: "Staff experience", of: "house", i: 0, art: "barracks", x: -48, z: -74, size: 9, opens: { region: "keep", view: "service" }, note: "One banner outside for every community I have helped to run." },
   ...SERVICE.map((c, i, l): Mark => ({ id: `service-${i}`, name: c.name, sub: c.role, of: "service", i, art: SHIELDS[i % SHIELDS.length], ...spot(row(-59, -66, -33, -66, i, l.length)), size: 2.3, opens: { region: "keep", view: "service" } })),
-  ...TIMELINE.map((t, i, l): Mark => ({ id: `time-${i}`, name: t.year, sub: t.title, of: "time", i, art: "stone", ...spot(along([[-86, -61], [-104, -46], [-117, -30], [-122, -22]], i, l.length, 2.6)), size: 2.6, opens: { region: "keep", view: "tapestry" } })),
   ...ACCOLADES.map((a, i, l): Mark => ({ id: `accolade-${i}`, name: a.title, sub: "Accolade", of: "accolade", i, art: FLAGS[i % FLAGS.length], ...spot(along([[5, -52], [8, -61], [17, -68], [27, -72]], i, l.length, 2.9)), size: 3.4, opens: { region: "hall", view: "" } })),
   ...MUNS.map((m, i, l): Mark => ({ id: `mun-${i}`, name: `${m.conference} ${m.year}`, sub: m.award ?? m.committee, of: "mun", i, art: FLAGS[(i + 1) % FLAGS.length], ...spot(l.length < 2 ? [44, -78] : row(42, -79, 56, -77, i, l.length)), size: 4, opens: { region: "hall", view: "council" } })),
   ...CONTACT.map((c, i, l): Mark => ({ id: `contact-${i}`, name: c.name, sub: c.note, of: "contact", i, art: "bird", ...spot([116 + Math.cos(Math.PI * (1.12 - 1.24 * at(i, l.length))) * 13, 47 + Math.sin(Math.PI * (1.12 - 1.24 * at(i, l.length))) * 9]), size: 1.8, opens: { region: "ravens", view: "" } })),
@@ -38,4 +39,6 @@ export const MARKS: Mark[] = [
   { id: "gate-e", name: "Raven Gate", sub: "East gate", of: "gate", i: 2, art: "gatehouse", x: 90, z: 12, size: 7.5, note: "Letters leave by this one." },
   { id: "gate-s", name: "Mill Gate", sub: "South gate", of: "gate", i: 3, art: "gatehouse", x: 2, z: 64, size: 7.5, note: "Flour in, bug reports out." },
 ];
-export const markOf = (id: string) => MARKS.find((m) => m.id === id);
+/** One milestone for each moment in the studio's story, however many tutla.net lists. */
+export const milestones = (story: Moment[]): Mark[] => story.map((t, i, l): Mark => ({ id: `time-${i}`, name: t.year, sub: t.title, of: "time", i, art: "stone", ...spot(along([[-86, -61], [-104, -46], [-117, -30], [-122, -22]], i, l.length, 2.6)), size: 2.6, opens: { region: "keep", view: "tapestry" } }));
+export const markOf = (id: string, marks: Mark[]) => marks.find((m) => m.id === id);
