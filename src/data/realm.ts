@@ -158,12 +158,12 @@ export const SKILLS: { name: string; group: string }[] = [
 
 /** What I do, most important first. */
 export const CRAFTS = [
-  { name: "Coding", art: "p_smith", note: "Mods, bots, websites, and languages to write them in." },
-  { name: "Video editing", art: "p_horn", note: "Cutting footage until it says something." },
-  { name: "Photography and colour grading", art: "sun", note: "Catching the light, then correcting it." },
-  { name: "Public speaking and debate", art: "p_lord", note: "Model UN committees. The record is under Accolades." },
-  { name: "3D art and modelling", art: "tower2", note: "Shapes with a back as well as a front." },
-  { name: "Administration and management", art: "p_guard", note: "Teams, bots and rules for communities of up to 120,000. See Experience, further down." },
+  { name: "Coding", art: "p_smith", note: "Coding is the \"Tutla\" in \"TutlaMC\"" },
+  { name: "Video editing", art: "p_horn", note: "Editing, storytelling, art and sound design." },
+  { name: "Photography & colour grading", art: "sun", note: "The superpower of lightbending. Music to your eyes." },
+  { name: "Public speaking and debate", art: "p_lord", note: "Speeches, the ability to debate with deductive logic and MUNs" },
+  { name: "3D art and modelling", art: "tower2", note: "Art of painting, sculpting and texturing three dimensions, not 2, ew." },
+  { name: "Administration and management", art: "p_guard", note: "Managing teams, bots and rules for communities of over 120,000. Read experience below." },
 ];
 
 /** The full list of skills. Add to any list and it shows up on the scroll. */
@@ -220,7 +220,7 @@ export const ACCOLADES: Accolade[] = [
   { id: "typing", title: "The Swift Quill", art: "r_quill", value: () => "2nd place, Speed typing", desc: "Second in the speed typing contest at the CFAL Maker's Fete." },
   { id: "discord", title: "The Watchtower", art: "r_tower", value: () => "Moderated & Managed 500,000+", desc: "Worked as developer for Tyler Vitelli's Discord and did Partner Mangement for servers with member counts totalling to ~400k" },
   { id: "pvp", title: "The Duellist's Arms", art: "r_arms", value: (s) => `#1 PvP Plugin on Modrinth`, desc: "PvP+, a plugin for duels, parties and matchmaking, with arenas with mending.", source: "Modrinth", url: mr("pvp-plus-plugin", "plugin") },
-  { id: "library", title: "The Illuminator's Key", art: "r_key", value: () => "#1 Largest Medieval Asset Library", desc: "The Medieval Asset Library with 9000+ free assets for anyone to use. Largest medieval asset pack in the world as of 2027", source: "medieval.tutla.net, size claimed by Tutla Studios", url: "https://medieval.tutla.net" },
+  { id: "library", title: "The Illuminator's Key", art: "r_key", value: () => "#1 Largest Medieval Asset Library", desc: "The Medieval Asset Library with 9000+ free assets for anyone to use. Largest medieval asset pack in the world as of 2027", source: "medieval.tutla.net", url: "https://medieval.tutla.net" },
 ];
 
 /** Where the letter in the Raven Post goes. */
@@ -255,7 +255,7 @@ export const inRegion = (id: RegionId) => PROJECTS.filter((p) => p.region === id
 /** Shown at the top of the scroll and in the Keep's book. */
 export const INTRO = {
   who: "I'm a small indie developer, working for Tutla Studios along with a small team. This portfolio is a culmination of 8 years of work and collection of skills",
-  what: "Minecraft mods and plugins in Java. Discord bots in Python. Websites in TypeScript. And, when an ordinary language will not do, a new language.",
+  what: "I build stuff. Well, stuff that usually deals with \"stuff\" annoys me much like people who drink Monster. And yes, I do have an obsession over historical art and fantasy which directly affect my work. Aswell as philosophy, debate/speech and strategy being a few other interests.",
 };
 export const NUMBERS: { value: (s: Stats) => string; label: string }[] = [
   { value: (s) => n(s.total), label: "Modrinth downloads" },

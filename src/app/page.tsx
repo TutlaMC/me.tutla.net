@@ -73,7 +73,7 @@ export default async function Scroll() {
       </div><Creature id="rabbit" side="right" /></section>
 
       <section id="service" className="leaf-service"><div className="wrap">
-        <Illuminated word="Experience" initial="i_e">Communities I have helped to run, as staff or as a developer.</Illuminated>
+        <Illuminated word="Experience" initial="i_e">Communities I have helped to run, as staff, partner manager or as a developer.</Illuminated>
         <Service />
       </div><Creature id="imp" side="left" /></section>
 
@@ -83,7 +83,7 @@ export default async function Scroll() {
       </div><Creature id="fox" side="right" /></section>
 
       <section id="projects" className="leaf-projects"><div className="wrap">
-        <Illuminated word="Directory of works" initial="i_d">Picture all my projects as a medieval city. Every kind of work has a quarter of its own, and every project is a building in it. Pick a quarter and walk in.</Illuminated>
+        <Illuminated word="Directory of works" initial="i_d">Picture all my projects as a medieval city. Every category a project can have has its own quarter, and every project is a building inside.</Illuminated>
         <Directory groups={wards.map((r) => { const mine = others(r.id); return { id: r.id, name: r.kind, count: mine.length, body: <><header><Pic name={r.art} /><h3>{r.name}</h3><Bar id={r.id} /></header><Room id={r.id}><ul className="works">{mine.map((p) => <li key={p.id}><h4>{p.name}{p.status && <small>{{ ruin: "offline", fork: "fork", retired: "retired" }[p.status]}</small>}</h4><p>{describe(p, stats)}</p><p className="meta">{facts(p, stats)}</p><To p={p} /></li>)}</ul>{!mine.length && <p className="works">{inRegion(r.id).map((p) => p.name).join(" and ")} stands here so far, and has a page of its own among the finest work above.</p>}</Room></> }; })} />
       </div><Creature id="hare" side="left" /></section>
 
@@ -96,7 +96,7 @@ export default async function Scroll() {
         <Illuminated word="Post a letter" initial="i_p" />
         <Bar id="ravens" />
         <Room id="ravens"><ul className="posts">{CONTACT.map((c) => <li key={c.name}><a href={c.url}><Pic name="bird" /><span><b>{c.name}</b><small>{c.note}</small></span></a></li>)}</ul></Room>
-        <footer><Pic name="o_flourish" /><p>Download counts come from Modrinth{stats.live ? " and refresh hourly" : ", saved on 24 December 2026"}. The story comes from <a href="https://tutla.net/about">tutla.net</a>. The art is from medieval manuscripts, see the <Link href="/credits">credits</Link>.</p></footer>
+        <footer><Pic name="o_flourish" /><p>Well thanks for bothering. <i>Magnum opus</i> to <Link href="/credits">whoever deserves it</Link>.</p></footer>
       </div></section>
     </main></Halls>
   );
