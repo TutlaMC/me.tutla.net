@@ -191,7 +191,7 @@ export const SERVICE: Service[] = [
   { name: "Tyler Vitelli's Discord", role: "Developer", desc: "Managed the bots, rewrote the rules and moderated members.", months: 6, time: "6 months", members: 120000, promoted: 2 },
   { name: "Winter Rewards", role: "High Staff", desc: "On the senior team while the server was at its peak.", months: 6, time: "About 6 months", promoted: 4, members: 4000 },
   { name: "Official 1.9+ Minecraft Meme PvP Tierlist", role: "Developer and LT3 Tester", desc: "Set up the Discord server, managed its systems and tier tested players.", months: 12, time: "1 year", members: 200, promoted: 2 },
-  { name: "/profilepictures", role: "Staff", desc: "A Discord community for profile pictures & editors.", months: 6, time: "About 6 months" },
+  { name: "/profilepictures", role: "Staff", desc: "A Discord community for profile pictures & editors.", months: 6, time: "About 6 months", members: 1500 },
   { name: "Xerox Company", role: "Development team", desc: "A Discord server. (not printers lol)", months: 2, time: "About 2 months", promoted: 2 },
   { name: "Goofy Panda Server", role: "Helper", desc: "A small Discord community for profile pictures.", months: 2, time: "2 months", members: 60 },
 ];
