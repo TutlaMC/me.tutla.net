@@ -3,7 +3,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import ART from "@/data/art.json";
 import { describe } from "@/data/words";
 import { picUrl } from "@/data/pic";
-import type { Project, Stats } from "@/data/realm";
+import { STATUS, type Project, type Stats } from "@/data/realm";
 
 const art = ART as unknown as Record<string, { w: number; h: number; face: number }>;
 
@@ -25,7 +25,7 @@ export function Dialog({ label, onClose, children, className = "" }: { label: st
 }
 
 export function Links({ p }: { p: Project }) {
-  const l: [string, string | undefined][] = [[p.modrinth ? "Modrinth" : "Visit", p.url], ["Source", p.repo], ["Wiki", p.wiki]];
+  const l: [string, string | undefined][] = [[p.modrinth ? "Modrinth" : "Visit", p.url], [p.status === "ruin" ? "Old source" : "Source", p.repo], ["Wiki", p.wiki]];
   const live = l.filter((x): x is [string, string] => !!x[1]);
   if (!live.length) return <p className="quiet">{p.status === "ruin" ? "No public door here any more." : "Nothing public to link to yet."}</p>;
   return <div className="links">{live.map(([n, u], i) => <a key={n} href={u} target="_blank" rel="noopener noreferrer" className={i ? "btn ghost" : "btn"}>{n}</a>)}</div>;
@@ -37,7 +37,7 @@ export function Facts({ p, stats }: { p: Project; stats: Stats }) {
     <ul className="facts">
       {d !== undefined && <li><b>{d.toLocaleString("en-GB")}</b> downloads</li>}
       {!!s && <li><b>{s}</b> {s === 1 ? "star" : "stars"}</li>}
-      {p.status && <li>{{ ruin: "Offline", fork: "Fork", retired: "Retired" }[p.status]}</li>}
+      {p.status && <li>{STATUS[p.status]}</li>}
       {p.tech.map((t) => <li key={t}>{t}</li>)}
     </ul>
   );
