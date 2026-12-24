@@ -1,20 +1,19 @@
-/** Everything the realm knows. The 3D world, the menus and the plain scroll all read from here. */
+/** Everything the realm knows. The scroll, its rooms and its games all read from here. */
 
 import type { Moment } from "./story";
 
-export type RegionId = "guild" | "square" | "tusan" | "discord" | "modrinth" | "games" | "workshops" | "oldtown" | "keep" | "hall" | "tavern" | "ravens";
+export type RegionId = "square" | "tusan" | "discord" | "modrinth" | "games" | "workshops" | "oldtown" | "keep" | "hall" | "ravens";
 
 export interface Region {
   id: RegionId; name: string; kind: string; art: string;
-  x: number; z: number; size: number;
-  blurb: string; toy: string;
-  /** Inside the city walls. */
-  city?: boolean;
+  /** Shown at the top of the section once it is open. */
+  blurb?: string;
+  /** Holds projects, so it is a chapter of the directory. */
+  ward?: boolean;
 }
 
 export interface Project {
   id: string; name: string; region: RegionId; kind: string; art: string;
-  x: number; z: number; size: number;
   /** Shown only when nothing better can be fetched. See words.ts. */
   desc: string; tech: string[];
   url?: string; repo?: string; wiki?: string;
@@ -22,44 +21,31 @@ export interface Project {
   /** Where its description is read when GitHub has none: the opening of its README, or its entry on tutla.net. Otherwise Modrinth. */
   words?: "readme" | "studio";
   status?: "ruin" | "fork" | "retired";
-  /** Which side of the jousting field it lives on. Without one, it is a toolmaker by the north wall. */
+  /** Which row of the Minecraft Quarter it stands in. Without one, it is a toolmaker. */
   wing?: "plugin" | "mod";
   /** Gets a large spread on the scroll. */
   featured?: string;
-  /** Used by the joust: how a project rides. */
-  tilt?: { motto: string; nerve: number; field: string; charge: string };
 }
 
-export const WORLD = { w: 320, h: 220 };
-
 export const REGIONS: Region[] = [
-  { id: "guild", name: "Guildhall of Skills", kind: "Skills", art: "house9", x: -114, z: 4, size: 12,
-    blurb: "Six guilds keep their houses here, on the road to the main gate. Every skill, tool and course is on the shelves.", toy: "See the skills, then strike two together" },
-  { id: "square", name: "Tutla Square", kind: "Websites", art: "market", x: 0, z: 16, size: 6.5, city: true,
-    blurb: "The middle of the city, with a door for every tutla.net address. A few have burnt down. Nobody has got round to them.", toy: "Knock on the doors" },
-  { id: "tusan", name: "Tusan Quarter", kind: "Languages", art: "arch2", x: -45, z: -9, size: 6.5, city: true,
-    blurb: "The cathedral quarter. New languages are written here, argued over and taught to machines.", toy: "Write a script for the scribe" },
-  { id: "discord", name: "Discord Quarter", kind: "Discord", art: "arch1", x: 4, z: -19, size: 6, city: true,
-    blurb: "The loudest streets in the city. Tusk Street brings the bots straight in from the Tusan Quarter.", toy: "Relay a message down Tusk Street" },
-  { id: "modrinth", name: "Minecraft Quarter", kind: "Minecraft and Modrinth", art: "tourney", x: 64, z: 1, size: 8, city: true,
-    blurb: "Everything for Minecraft. My Modrinth plugins and mods live on either side of the jousting field, with the toolmakers along the north wall.", toy: "Ride a joust" },
-  { id: "games", name: "Games Quarter", kind: "Games", art: "arch3", x: -16, z: 33, size: 6, city: true,
-    blurb: "One playhouse so far, and plots marked out for the next ones.", toy: "Solve a small case" },
-  { id: "workshops", name: "The Workshops", kind: "Systems and tools", art: "forge", x: -58, z: 15, size: 8, city: true,
-    blurb: "Heavy work, close to the main gate: an operating system and a voice changer, both still hot.", toy: "Look in on the work" },
-  { id: "oldtown", name: "Old Town", kind: "Personal repos", art: "c_old1", x: -50, z: 33, size: 6, city: true,
-    blurb: "Narrow lanes against the wall. Experiments, forks and abandoned rooms, best searched by torchlight.", toy: "Search the dark with a torch" },
-  { id: "hall", name: "Hall of Accolades", kind: "Accolades", art: "hall", x: 30, z: -80, size: 13,
-    blurb: "A great hall on the northern cliffs, hung with banners. Lift the relics off their plinths and look them over.", toy: "Walk the hall" },
-  { id: "keep", name: "The Keep", kind: "About", art: "keep", x: -72, z: -74, size: 13,
-    blurb: "Seat of the keeper of this realm. The keeper's book lies open in the solar, a long tapestry hangs in the hall, and the barracks hold years of service.", toy: "Turn the book, walk the tapestry" },
-  { id: "tavern", name: "The Idle Loop", kind: "Tavern", art: "tavern", x: -110, z: 54, size: 7.5,
-    blurb: "The crossroads inn. The innkeeper plays dice and does not like to lose.", toy: "Throw dice for groschen" },
-  { id: "ravens", name: "The Raven Post", kind: "Contact", art: "dovecote", x: 116, z: 44, size: 9,
-    blurb: "Ravens leave here for every corner of the known internet.", toy: "Send word" },
+  { id: "keep", name: "The Keep", kind: "About", art: "keep",
+    blurb: "The keeper's book lies open on the desk. Turn the pages." },
+  { id: "hall", name: "Accolades", kind: "Accolades", art: "hall" },
+  { id: "square", name: "Tutla Square", kind: "Websites", art: "market", ward: true,
+    blurb: "A door for every tutla.net address. A few have burnt down. Nobody has got round to them." },
+  { id: "tusan", name: "Tusan Quarter", kind: "Languages", art: "arch2", ward: true,
+    blurb: "New languages are written here, argued over and taught to machines." },
+  { id: "discord", name: "Discord Quarter", kind: "Discord", art: "arch1", ward: true,
+    blurb: "The loudest streets in the city. Tusk Street brings the bots straight in from the Tusan Quarter." },
+  { id: "modrinth", name: "Minecraft Quarter", kind: "Minecraft and Modrinth", art: "tourney", ward: true,
+    blurb: "Everything for Minecraft. Plugins on one side, mods on the other, and the toolmakers behind them." },
+  { id: "games", name: "Games Quarter", kind: "Games", art: "arch3", ward: true,
+    blurb: "One playhouse so far, and plots marked out for the next ones." },
+  { id: "workshops", name: "The Workshops", kind: "Systems and tools", art: "forge", ward: true },
+  { id: "oldtown", name: "Old Town", kind: "Personal repos", art: "c_old1", ward: true },
+  { id: "ravens", name: "The Raven Post", kind: "Contact", art: "dovecote",
+    blurb: "Ravens leave here for every corner of the known internet." },
 ];
-/** Old names for places, so that a visitor's saved journey still counts. */
-export const RENAMED: Record<string, RegionId> = { scriptorium: "tusan", tourney: "modrinth", city: "square", forge: "guild", outlands: "oldtown" };
 
 const gh = (r: string) => `https://github.com/${r}`;
 const mr = (s: string, t = "mod") => `https://modrinth.com/${t}/${s}`;
@@ -67,114 +53,103 @@ const wiki = (s: string) => `https://wiki.tutla.net/${s}`;
 
 export const PROJECTS: Project[] = [
   // Languages
-  { id: "tusanlib", name: "Tusan", words: "readme", region: "tusan", kind: "Language framework", art: "cathedral", x: -56, z: -26, size: 13,
+  { id: "tusanlib", name: "Tusan", words: "readme", region: "tusan", kind: "Language framework", art: "cathedral",
     desc: "Library for creating programming languages, compilers & translators. Planned to be ported to Java, Javascript & C++ soon.", tech: ["Python", "Java"], repo: gh("Tutla-Studios/tusan"), wiki: wiki("tusan"), github: "Tutla-Studios/tusan" },
-  { id: "tusk", name: "Tusk", featured: "A programming language, designed and built from the ground up.", region: "tusan", kind: "Discord bot language", art: "cat1", x: -31, z: -24, size: 8,
+  { id: "tusk", name: "Tusk", featured: "A programming language, designed and built from the ground up.", region: "tusan", kind: "Discord bot language", art: "cat1",
     desc: "Skript for Discord", tech: ["Python", "Tusan", "Discord"], url: "https://tusk.tutla.net", repo: gh("Tutla-Studios/Tusk"), wiki: wiki("tusk"), github: "Tutla-Studios/Tusk" },
-  { id: "tums", name: "Tums", words: "readme", region: "tusan", kind: "Minecraft scripting", art: "cat2", x: -64, z: -9, size: 7.5,
+  { id: "tums", name: "Tums", words: "readme", region: "tusan", kind: "Minecraft scripting", art: "cat2",
     desc: "A Minecraft mod and plugin that makes Minecraft development simpler", tech: ["Java", "Tusan", "Minecraft"], url: mr("tums"), repo: gh("Tutla-Studios/tums"), wiki: wiki("tums"), modrinth: "tums", github: "Tutla-Studios/tums" },
-  { id: "ctml", name: "CTML", region: "tusan", kind: "Minecraft UI", art: "cat4", x: -41, z: -31, size: 7,
+  { id: "ctml", name: "CTML", region: "tusan", kind: "Minecraft UI", art: "cat4",
     desc: "HTML for Minecraft UI", tech: ["Java", "Minecraft"], url: mr("ctml"), repo: gh("Tutla-Studios/ctml"), wiki: wiki("ctml"), modrinth: "ctml", github: "Tutla-Studios/ctml" },
 
   // Mods and plugins
-  { id: "manhunt", name: "Manhunt+", words: "readme", featured: "The most downloaded manhunt plugin on Modrinth.", region: "modrinth", wing: "plugin", kind: "Plugin", art: "house8", x: 54, z: -19, size: 8,
-    desc: "Manhunt+ is a powerful Minecraft manhunt plugin featuring compass tracking across dimensions, twists, and full control over the hunt!", tech: ["Java", "Paper", "Minecraft"], url: mr("manhunt-plus", "plugin"), repo: gh("Tutla-Studios/manhunt-plus"), modrinth: "manhunt-plus", github: "Tutla-Studios/manhunt-plus",
-    tilt: { motto: "I will find you", nerve: 9, field: "#9e2f28", charge: "#e8c765" } },
-  { id: "leavethis", name: "Leave This, GoBack!", words: "readme", region: "modrinth", wing: "mod", kind: "Mod", art: "house3", x: 50, z: 23, size: 6.5,
-    desc: "A simple mod that lets you go back to the previous slot after clicking on the same slot twice. No more messy keyboard smashes!", tech: ["Java", "Fabric", "Minecraft"], url: mr("leave-this-go-back"), repo: gh("Tutla-Studios/LeaveThisGoBack"), modrinth: "leave-this-go-back",
-    tilt: { motto: "There and back", nerve: 8, field: "#24408e", charge: "#f3efe4" } },
-  { id: "pvpplus", name: "PvP+", words: "readme", region: "modrinth", wing: "plugin", kind: "Plugin", art: "c_rose2", x: 65, z: -21, size: 6.5,
-    desc: "A fully featured PvP plugin for Paper 26.4.1+ - duels, parties, arenas, kits, matchmaking, statistics, and spectating. Built for competitive servers that want a complete out-of-the-box pvp plugin without bloat.", tech: ["Java", "Paper", "Minecraft"], url: mr("pvp-plus-plugin", "plugin"), repo: gh("Tutla-Studios/PvP-Plus"), modrinth: "pvp-plus-plugin",
-    tilt: { motto: "Best of three", nerve: 8, field: "#2d6848", charge: "#e8c765" } },
-  { id: "leavebind", name: "LeaveBind!", region: "modrinth", wing: "mod", kind: "Mod", art: "c_red1", x: 60, z: 25, size: 6,
-    desc: "LeaveBind! Lets you bind leaving a server with a keybind", tech: ["Java", "Fabric", "Minecraft"], url: mr("leavebind"), repo: gh("Tutla-Studios/leavebind"), modrinth: "leavebind", github: "Tutla-Studios/leavebind",
-    tilt: { motto: "Not today", nerve: 6, field: "#e8c765", charge: "#2a1c10" } },
-  { id: "client", name: "Tutla Client", region: "modrinth", wing: "mod", kind: "Client mod", art: "c_tall1", x: 70, z: 24, size: 7,
-    desc: "Official Tutla Client", tech: ["Java", "Fabric", "Minecraft"], url: mr("tutla-client"), repo: gh("Tutla-Studios/TutlaClient"), modrinth: "tutla-client", github: "Tutla-Studios/TutlaClient",
-    tilt: { motto: "Light in dark places", nerve: 7, field: "#5a3576", charge: "#e8c765" } },
-  { id: "spoofer", name: "Spoofer+", words: "readme", region: "modrinth", wing: "mod", kind: "Mod", art: "c_tall2", x: 79, z: 21, size: 6.5,
-    desc: "A Minecraft mod that lets you spoof (fake!) your F3 menu and Mod Menu list. Currently, in BETA.", tech: ["Java", "Fabric", "Minecraft"], url: mr("spoofer-plus"), repo: gh("Tutla-Studios/spoofer-plus"), modrinth: "spoofer-plus",
-    tilt: { motto: "I was never here", nerve: 6, field: "#2a2620", charge: "#f3efe4" } },
-  { id: "noscreenshare", name: "No Screen Share", region: "modrinth", wing: "mod", kind: "Mod", art: "c_red4", x: 48, z: 36, size: 6,
-    desc: "Prevent your huds from being visible in a screenshare", tech: ["Java", "Fabric", "Minecraft"], url: mr("noscreenshare"), modrinth: "noscreenshare",
-    tilt: { motto: "Nothing to see", nerve: 5, field: "#6b6a62", charge: "#9e2f28" } },
-  { id: "ccsmod", name: "CCS Editor mod", region: "modrinth", wing: "mod", kind: "Mod", art: "house2", x: 57, z: 38, size: 6,
-    desc: "Make, Edit and Create workflows using CCS Node Editor. Comes with an AI if your too lazy to make scripts!", tech: ["Java", "Fabric", "Minecraft"], url: mr("ccs-editor"), modrinth: "ccs-editor",
-    tilt: { motto: "Node by node", nerve: 6, field: "#2b7f8c", charge: "#f3efe4" } },
-  { id: "donate", name: "Donate", region: "modrinth", wing: "plugin", kind: "Plugin", art: "c_gold2", x: 75, z: -17, size: 6,
-    desc: "A simple and customizable donate plugin link with beautifully formatted messages.", tech: ["Java", "Paper", "Minecraft"], url: mr("donate", "plugin"), repo: gh("Tutla-Studios/Donate"), modrinth: "donate",
-    tilt: { motto: "Alms, please", nerve: 4, field: "#e8c765", charge: "#2d6848" } },
-  { id: "hardplayers", name: "HardPlayers", region: "modrinth", wing: "mod", kind: "Mod", art: "ruin3", x: 66, z: 37, size: 5.5, status: "retired",
-    desc: "Custom Player Mod. Discontinued", tech: ["Java", "Fabric", "Minecraft"], url: mr("hardplayers"), modrinth: "hardplayers",
-    tilt: { motto: "Once more", nerve: 5, field: "#6b3a20", charge: "#e8c765" } },
-  { id: "playerhider", name: "Server Player Hider", region: "modrinth", wing: "mod", kind: "Mod, forked", art: "c_green2", x: 75, z: 34, size: 6, status: "fork",
-    desc: "Hides chosen players on a server with commands. A fork, kept up to date.", tech: ["Java", "Minecraft"], url: mr("server-player-hider"), repo: gh("TutlaMC/PlayerHider"), modrinth: "server-player-hider",
-    tilt: { motto: "Who?", nerve: 4, field: "#24408e", charge: "#6b6a62" } },
+  { id: "manhunt", name: "Manhunt+", words: "readme", featured: "The most downloaded manhunt plugin on Modrinth.", region: "modrinth", wing: "plugin", kind: "Plugin", art: "house8",
+    desc: "Manhunt+ is a powerful Minecraft manhunt plugin featuring compass tracking across dimensions, twists, and full control over the hunt!", tech: ["Java", "Paper", "Minecraft"], url: mr("manhunt-plus", "plugin"), repo: gh("Tutla-Studios/manhunt-plus"), modrinth: "manhunt-plus", github: "Tutla-Studios/manhunt-plus" },
+  { id: "leavethis", name: "Leave This, GoBack!", words: "readme", region: "modrinth", wing: "mod", kind: "Mod", art: "house3",
+    desc: "A simple mod that lets you go back to the previous slot after clicking on the same slot twice. No more messy keyboard smashes!", tech: ["Java", "Fabric", "Minecraft"], url: mr("leave-this-go-back"), repo: gh("Tutla-Studios/LeaveThisGoBack"), modrinth: "leave-this-go-back" },
+  { id: "pvpplus", name: "PvP+", words: "readme", region: "modrinth", wing: "plugin", kind: "Plugin", art: "c_rose2",
+    desc: "A fully featured PvP plugin for Paper 26.4.1+ - duels, parties, arenas, kits, matchmaking, statistics, and spectating. Built for competitive servers that want a complete out-of-the-box pvp plugin without bloat.", tech: ["Java", "Paper", "Minecraft"], url: mr("pvp-plus-plugin", "plugin"), repo: gh("Tutla-Studios/PvP-Plus"), modrinth: "pvp-plus-plugin" },
+  { id: "leavebind", name: "LeaveBind!", region: "modrinth", wing: "mod", kind: "Mod", art: "c_red1",
+    desc: "LeaveBind! Lets you bind leaving a server with a keybind", tech: ["Java", "Fabric", "Minecraft"], url: mr("leavebind"), repo: gh("Tutla-Studios/leavebind"), modrinth: "leavebind", github: "Tutla-Studios/leavebind" },
+  { id: "client", name: "Tutla Client", region: "modrinth", wing: "mod", kind: "Client mod", art: "c_tall1",
+    desc: "Official Tutla Client", tech: ["Java", "Fabric", "Minecraft"], url: mr("tutla-client"), repo: gh("Tutla-Studios/TutlaClient"), modrinth: "tutla-client", github: "Tutla-Studios/TutlaClient" },
+  { id: "spoofer", name: "Spoofer+", words: "readme", region: "modrinth", wing: "mod", kind: "Mod", art: "c_tall2",
+    desc: "A Minecraft mod that lets you spoof (fake!) your F3 menu and Mod Menu list. Currently, in BETA.", tech: ["Java", "Fabric", "Minecraft"], url: mr("spoofer-plus"), repo: gh("Tutla-Studios/spoofer-plus"), modrinth: "spoofer-plus" },
+  { id: "noscreenshare", name: "No Screen Share", region: "modrinth", wing: "mod", kind: "Mod", art: "c_red4",
+    desc: "Prevent your huds from being visible in a screenshare", tech: ["Java", "Fabric", "Minecraft"], url: mr("noscreenshare"), modrinth: "noscreenshare" },
+  { id: "ccsmod", name: "CCS Editor mod", region: "modrinth", wing: "mod", kind: "Mod", art: "house2",
+    desc: "Make, Edit and Create workflows using CCS Node Editor. Comes with an AI if your too lazy to make scripts!", tech: ["Java", "Fabric", "Minecraft"], url: mr("ccs-editor"), modrinth: "ccs-editor" },
+  { id: "donate", name: "Donate", region: "modrinth", wing: "plugin", kind: "Plugin", art: "c_gold2",
+    desc: "A simple and customizable donate plugin link with beautifully formatted messages.", tech: ["Java", "Paper", "Minecraft"], url: mr("donate", "plugin"), repo: gh("Tutla-Studios/Donate"), modrinth: "donate" },
+  { id: "hardplayers", name: "HardPlayers", region: "modrinth", wing: "mod", kind: "Mod", art: "ruin3", status: "retired",
+    desc: "Custom Player Mod. Discontinued", tech: ["Java", "Fabric", "Minecraft"], url: mr("hardplayers"), modrinth: "hardplayers" },
+  { id: "playerhider", name: "Server Player Hider", region: "modrinth", wing: "mod", kind: "Mod, forked", art: "c_green2", status: "fork",
+    desc: "Hides chosen players on a server with commands. A fork, kept up to date.", tech: ["Java", "Minecraft"], url: mr("server-player-hider"), repo: gh("TutlaMC/PlayerHider"), modrinth: "server-player-hider" },
 
   // Sites
-  { id: "home", name: "tutla.net", region: "square", kind: "Studio site", art: "city", x: 0, z: 2, size: 12,
+  { id: "home", name: "tutla.net", region: "square", kind: "Studio site", art: "city",
     desc: "The front gate of Tutla Studios: projects, blog and the people behind them.", tech: ["TypeScript", "Next.js", "Tailwind CSS", "PostgreSQL"], url: "https://tutla.net" },
-  { id: "medieval", name: "Medieval Asset Library", featured: "Every picture on this page came out of it.", region: "square", kind: "Open library", art: "house7", x: 13, z: 22, size: 8.5,
+  { id: "medieval", name: "Medieval Asset Library", featured: "Every picture on this page came out of it.", region: "square", kind: "Open library", art: "house7",
     desc: "World's largest medieval asset library: 9,094 free transparent PNG cutouts from real manuscripts. People, animals, armour, weapons, frames, initials. Public domain, CC0 and CC BY.", tech: ["Python", "Docker"], url: "https://medieval.tutla.net", repo: gh("Tutla-Studios/medieval-manuscript-assets"), github: "Tutla-Studios/medieval-manuscript-assets" },
-  { id: "riddance", name: "Riddance", featured: "A new mystery to solve every day.", region: "games", kind: "Daily game", art: "playhouse", x: -20, z: 45, size: 10,
+  { id: "riddance", name: "Riddance", featured: "A new mystery to solve every day.", region: "games", kind: "Daily game", art: "playhouse",
     desc: "A free murder mystery every day. Read the evidence, question the suspects and name the killer.", tech: ["TypeScript", "React", "Vite", "Tailwind CSS", "PostgreSQL"], url: "https://riddance.tutla.net" },
-  { id: "tuskcord", name: "TuskCord", featured: "Write a bot in the browser and it stays online for free.", region: "tusan", kind: "Bot hosting", art: "house5", x: -13, z: -27, size: 8,
+  { id: "tuskcord", name: "TuskCord", featured: "Write a bot in the browser and it stays online for free.", region: "tusan", kind: "Bot hosting", art: "house5",
     desc: "Build a Discord bot with code or a no-code builder, then host it for free. Each bot runs in its own locked-down sandbox.", tech: ["TypeScript", "Discord", "Tusan", "Docker"], url: "https://tuskcord.tutla.net" },
-  { id: "wiki", name: "Tutla Wiki", region: "square", kind: "Documentation", art: "house4", x: -14, z: 5, size: 7.5,
+  { id: "wiki", name: "Tutla Wiki", region: "square", kind: "Documentation", art: "house4",
     desc: "Documentation for the studio's plugins, mods, apps and libraries. Open source and community driven.", tech: ["TypeScript", "Next.js", "Tailwind CSS"], url: "https://wiki.tutla.net", repo: gh("Tutla-Studios/wiki.tutla.net") },
-  { id: "ccs", name: "CCS Node Editor", region: "square", kind: "Visual editor", art: "house2", x: -13, z: 21, size: 6.5,
+  { id: "ccs", name: "CCS Node Editor", region: "square", kind: "Visual editor", art: "house2",
     desc: "Build ClickCrystals scripts by dragging nodes, edit them with highlighting, or have them generated.", tech: ["TypeScript", "React", "Vite", "Tailwind CSS", "Minecraft"], url: "https://ccs.tutla.net" },
-  { id: "assistantweb", name: "Assistant dashboard", region: "discord", kind: "Web dashboard", art: "house1", x: 20, z: -14, size: 6,
+  { id: "assistantweb", name: "Assistant dashboard", region: "discord", kind: "Web dashboard", art: "house1",
     desc: "Where server owners set up the Tutla Assistant bot.", tech: ["TypeScript", "Discord"], url: "https://assistant.tutla.net" },
-  { id: "account", name: "Tutla Account", region: "square", kind: "Accounts and OAuth", art: "tower1", x: 14, z: 4, size: 8,
+  { id: "account", name: "Tutla Account", region: "square", kind: "Accounts and OAuth", art: "tower1",
     desc: "One account for everything, and an OAuth 2.0 provider that other apps can sign in with.", tech: ["TypeScript", "PostgreSQL"], url: "https://account.tutla.net" },
-  { id: "tracker", name: "Tracker", region: "square", kind: "Bugs and ideas", art: "house3", x: 23, z: 13, size: 6.5,
+  { id: "tracker", name: "Tracker", region: "square", kind: "Bugs and ideas", art: "house3",
     desc: "Report bugs, share ideas and follow what the studio is building.", tech: ["TypeScript"], url: "https://tracker.tutla.net" },
-  { id: "tools", name: "Tutla Tools", region: "square", kind: "Odds and ends", art: "house6", x: -25, z: 17, size: 6.5,
+  { id: "tools", name: "Tutla Tools", region: "square", kind: "Odds and ends", art: "house6",
     desc: "A drawer of small web tools.", tech: ["TypeScript", "Next.js"], url: "https://tools.tutla.net", repo: gh("Tutla-Studios/tools.tutla.net") },
-  { id: "discordhub", name: "Discord", region: "discord", kind: "Community", art: "bluehall", x: 10, z: -30, size: 10,
+  { id: "discordhub", name: "Discord", region: "discord", kind: "Community", art: "bluehall",
     desc: "The town square. Come and say hello.", tech: ["Discord"], url: "https://discord.tutla.net" },
-  { id: "blog", name: "Old blog", region: "square", kind: "Fallen house", art: "ruin5", x: 9, z: 37, size: 5.5, status: "ruin",
+  { id: "blog", name: "Old blog", region: "square", kind: "Fallen house", art: "ruin5", status: "ruin",
     desc: "The first home of the blog, now closed. Posts live on tutla.net.", tech: ["TypeScript", "Next.js"], url: undefined },
-  { id: "api", name: "Tutla API", region: "square", kind: "Fallen house", art: "ruin1", x: 19, z: 41, size: 5.5, status: "ruin",
+  { id: "api", name: "Tutla API", region: "square", kind: "Fallen house", art: "ruin1", status: "ruin",
     desc: "The studio's old API. The account service took over its work.", tech: ["Python", "PostgreSQL"] },
-  { id: "roast", name: "Roast DB", words: "readme", region: "square", kind: "Fallen house", art: "ruin2", x: 10, z: 47, size: 5.5, status: "ruin",
+  { id: "roast", name: "Roast DB", words: "readme", region: "square", kind: "Fallen house", art: "ruin2", status: "ruin",
     desc: "Simple roastdb in postgre/nextjs+tailwind. js to use on my friends lol", tech: ["TypeScript", "Next.js", "PostgreSQL"], repo: gh("Tutla-Studios/roast.tutla.net") },
-  { id: "osint", name: "OSINT list", region: "square", kind: "Fallen house", art: "ruin3", x: 20, z: 51, size: 5.5, status: "ruin",
+  { id: "osint", name: "OSINT list", region: "square", kind: "Fallen house", art: "ruin3", status: "ruin",
     desc: "A list of open-source intelligence tools. Offline, source still up.", tech: ["HTML"], repo: gh("Tutla-Studios/osint.tutla.net") },
 
   // Bots, systems and tools
-  { id: "assistant", name: "Tutla Assistant", region: "discord", kind: "Discord bot", art: "her1", x: 24, z: -33, size: 8,
+  { id: "assistant", name: "Tutla Assistant", region: "discord", kind: "Discord bot", art: "her1",
     desc: "Official Tutla Assistant Bot source code", tech: ["Python", "Discord"], url: "https://assistant.tutla.net", repo: gh("Tutla-Studios/tutla-assistant"), github: "Tutla-Studios/tutla-assistant" },
-  { id: "machia", name: "MachiaOS", words: "studio", region: "workshops", kind: "Linux distribution", art: "her2", x: -69, z: 24, size: 7.5,
+  { id: "machia", name: "MachiaOS", words: "studio", region: "workshops", kind: "Linux distribution", art: "her2",
     desc: "An innovative Linux distro specifically designed for programmers and gamers who are sick of setting things up & slow productivity workflows. Just boot and it comes with everything you need.", tech: ["Linux", "Bash"] },
-  { id: "twoice", name: "Twoice", words: "studio", region: "workshops", kind: "Linux audio", art: "her3", x: -48, z: 21, size: 7.5,
+  { id: "twoice", name: "Twoice", words: "studio", region: "workshops", kind: "Linux audio", art: "her3",
     desc: "A voice changer and soundboard built natively for Linux. Real-time audio manipulation without Wine and installer for custom sounds", tech: ["C++", "Linux"] },
-  { id: "design", name: "Tutla Design", words: "readme", region: "square", kind: "Design system", art: "tower2", x: 25, z: -1, size: 7,
+  { id: "design", name: "Tutla Design", words: "readme", region: "square", kind: "Design system", art: "tower2",
     desc: "The primary desing system for all (most) tutla projects. Everything is built on a single set of design tokens, so the website, the account dashboard and any future app share one visual language.", tech: ["TypeScript", "React"], repo: gh("Tutla-Studios/tutla-design"), github: "Tutla-Studios/tutla-design" },
-  { id: "wimp", name: "WIMP", region: "tusan", kind: "Package manager", art: "c_gold2", x: -33, z: -11, size: 5,
+  { id: "wimp", name: "WIMP", region: "tusan", kind: "Package manager", art: "c_gold2",
     desc: "Package Manager for Tusk", tech: ["Python", "Tusan"], repo: gh("Tutla-Studios/wimp-packages") },
 
   // Personal repositories
-  { id: "warroom", name: "War Room 1936", words: "readme", region: "oldtown", kind: "Interactive map", art: "c_tall2", x: -38, z: 40, size: 5.5,
+  { id: "warroom", name: "War Room 1936", words: "readme", region: "oldtown", kind: "Interactive map", art: "c_tall2",
     desc: "Interactive war map and control room for the crisis committee. Runs on this laptop without internet.", tech: ["TypeScript", "React", "Vite"], repo: gh("TutlaMC/almun-hcc"), github: "TutlaMC/almun-hcc" },
-  { id: "trueclient", name: "TrueClient", region: "modrinth", kind: "Minecraft launcher", art: "c_old2", x: 47, z: -30, size: 6,
+  { id: "trueclient", name: "TrueClient", region: "modrinth", kind: "Minecraft launcher", art: "c_old2",
     desc: "A custom Minecraft launcher for the desktop.", tech: ["TypeScript", "React", "Electron", "Vite", "Minecraft"], repo: gh("TutlaMC/trueclient"), github: "TutlaMC/trueclient" },
-  { id: "gonzaga", name: "gonzagamod", region: "modrinth", kind: "Server mod", art: "c_wood2", x: 55, z: -32, size: 4.5,
+  { id: "gonzaga", name: "gonzagamod", region: "modrinth", kind: "Server mod", art: "c_wood2",
     desc: "A mod for one private server. Its own README sends you to Manhunt+ instead.", tech: ["Java", "Minecraft"], repo: gh("TutlaMC/gonzagamod") },
-  { id: "genz", name: "Gen Z Dictionary", region: "oldtown", kind: "Website", art: "c_pale1", x: -40, z: 49, size: 5,
+  { id: "genz", name: "Gen Z Dictionary", region: "oldtown", kind: "Website", art: "c_pale1",
     desc: "A dictionary for words your parents ask about.", tech: ["JavaScript"], url: "https://genz-dictionary-amber.vercel.app", repo: gh("TutlaMC/genz-dictionary") },
-  { id: "chat", name: "ChatApp", region: "oldtown", kind: "Desktop app", art: "c_old4", x: -49, z: 45, size: 5,
+  { id: "chat", name: "ChatApp", region: "oldtown", kind: "Desktop app", art: "c_old4",
     desc: "Basic chatapp in python", tech: ["Python"], repo: gh("TutlaMC/ChatApp") },
-  { id: "ccdesktop", name: "ClickCrystals Desktop", region: "modrinth", kind: "Script editor", art: "ruin2", x: 71, z: -27, size: 5, status: "retired",
+  { id: "ccdesktop", name: "ClickCrystals Desktop", region: "modrinth", kind: "Script editor", art: "ruin2", status: "retired",
     desc: "ClickCrystals tool made for levelling up your ClickCrystal Experience!", tech: ["Python", "HTML"], repo: gh("TutlaMC/ClickCrystalsDesktopApp"), github: "TutlaMC/ClickCrystalsDesktopApp" },
-  { id: "ccfork", name: "ClickCrystals", region: "modrinth", kind: "Fork", art: "c_old3", x: 63, z: -31, size: 5.5, status: "fork",
+  { id: "ccfork", name: "ClickCrystals", region: "modrinth", kind: "Fork", art: "c_old3", status: "fork",
     desc: "Forks of the ClickCrystals mod and its website, a project led by others.", tech: ["Java", "TypeScript", "Minecraft"], repo: gh("TutlaMC/ClickCrystals") },
-  { id: "forks", name: "Borrowed tools", region: "oldtown", kind: "Forks", art: "outlands", x: -56, z: 53, size: 5, status: "fork",
+  { id: "forks", name: "Borrowed tools", region: "oldtown", kind: "Forks", art: "outlands", status: "fork",
     desc: "Forks of ImproperUI, Effortless and Vencord. Other people's work, borrowed and studied.", tech: ["Java", "TypeScript"], repo: "https://github.com/TutlaMC?tab=repositories&type=fork" },
 ];
 
-/** Skills for the anvil in the Guildhall. Each one here appears in at least one project's `tech`. */
+/** Skills for the anvil. Each one here appears in at least one project's `tech`. */
 export const SKILLS: { name: string; group: string }[] = [
   ...["Java", "Python", "TypeScript", "JavaScript", "C++", "Bash", "HTML"].map((name) => ({ name, group: "Languages" })),
   ...["React", "Next.js", "Vite", "Tailwind CSS", "Electron", "Fabric", "Paper", "Tusan"].map((name) => ({ name, group: "Frameworks" })),
@@ -186,12 +161,12 @@ export const CRAFTS = [
   { name: "Coding", art: "p_smith", note: "Mods, bots, websites, and languages to write them in." },
   { name: "Video editing", art: "p_horn", note: "Cutting footage until it says something." },
   { name: "Photography and colour grading", art: "sun", note: "Catching the light, then correcting it." },
-  { name: "Public speaking and debate", art: "p_lord", note: "Model UN committees. The record hangs in the Hall of Accolades." },
+  { name: "Public speaking and debate", art: "p_lord", note: "Model UN committees. The record is under Accolades." },
   { name: "3D art and modelling", art: "tower2", note: "Shapes with a back as well as a front." },
-  { name: "Administration and management", art: "p_guard", note: "Teams, bots and rules for communities of up to 120,000. See the barracks by the Keep." },
+  { name: "Administration and management", art: "p_guard", note: "Teams, bots and rules for communities of up to 120,000. See Experience, further down." },
 ];
 
-/** The full list of skills. Add to any list and it shows up in the Guildhall, on the map and on the scroll. */
+/** The full list of skills. Add to any list and it shows up on the scroll. */
 export const SKILL_ROLL: { group: string; items: string[] }[] = [
   { group: "Languages", items: ["Python", "TypeScript", "JavaScript", "Java", "Lua", "Bash", "C", "C++"] },
   { group: "Web development", items: ["HTML", "CSS", "React", "Next.js", "Vite", "Node.js", "Express", "FastAPI", "Tailwind CSS", "Bootstrap", "Three.js", "Docusaurus"] },
@@ -222,7 +197,7 @@ export const SERVICE: Service[] = [
 ];
 
 /**
- * Model UN record, shown as a council chamber in the Hall of Accolades and as a list on the scroll.
+ * Model UN record, shown as a list under Accolades.
  * To add a conference, add an entry. The chamber seats it and adds chairs when it needs them.
  * Only `conference`, `year` and `committee` are required.
  */
@@ -264,35 +239,20 @@ export const CONTACT = [
 
 /** Drolleries hidden around the world. */
 export const MARGINALIA = [
-  { id: "snail", art: "snail", name: "The Snail Knight", x: -34, z: -90, note: "Scribes drew knights fighting snails for a hundred years. Nobody wrote down why. The commit message just says \"fix\"." },
-  { id: "rabbit", art: "rabbit", name: "The Rabbit's Revenge", x: 132, z: 8, note: "In the margins, the hares hunt the hunters. Role-based permissions were set up incorrectly." },
-  { id: "imp", art: "imp", name: "Titivillus, More or Less", x: -126, z: -46, note: "The demon who collects scribes' typing errors. He has been reading this repository with interest." },
-  { id: "fox", art: "fox", name: "The Upright Fox", x: -138, z: 26, note: "He preaches to geese. They agree to the terms without reading them." },
-  { id: "owl", art: "owl", name: "The Night Reviewer", x: 74, z: -62, note: "Approves changes only after two in the morning." },
-  { id: "hare", art: "hare", name: "The Off Hare", x: -62, z: 80, note: "He was index zero. Everybody started counting at one." },
-  { id: "snail2", art: "snail2", name: "The Slow Build", x: 126, z: -34, note: "It has been compiling since 1240." },
+  { id: "snail", art: "snail", name: "The Snail Knight", note: "Scribes drew knights fighting snails for a hundred years. Nobody wrote down why. The commit message just says \"fix\"." },
+  { id: "rabbit", art: "rabbit", name: "The Rabbit's Revenge", note: "In the margins, the hares hunt the hunters. Role-based permissions were set up incorrectly." },
+  { id: "imp", art: "imp", name: "Titivillus, More or Less", note: "The demon who collects scribes' typing errors. He has been reading this repository with interest." },
+  { id: "fox", art: "fox", name: "The Upright Fox", note: "He preaches to geese. They agree to the terms without reading them." },
+  { id: "owl", art: "owl", name: "The Night Reviewer", note: "Approves changes only after two in the morning." },
+  { id: "hare", art: "hare", name: "The Off Hare", note: "He was index zero. Everybody started counting at one." },
+  { id: "snail2", art: "snail2", name: "The Slow Build", note: "It has been compiling since 1240." },
 ];
 
-export const QUESTS = [
-  { id: "roads", name: "All Roads", text: "Set foot in all twelve places of the realm.", reward: 60 },
-  { id: "ink", name: "Let There Be Ink", text: "Have the scribe perform a script in the Tusan Quarter.", reward: 25 },
-  { id: "lance", name: "Under Your Colours", text: "Win a joust in the Minecraft Quarter.", reward: 40 },
-  { id: "doors", name: "Good Neighbour", text: "Knock on six doors around Tutla Square.", reward: 25 },
-  { id: "iron", name: "Strike While Hot", text: "Strike three pairs of skills that share a project, at the Guildhall.", reward: 30 },
-  { id: "torch", name: "What the Dark Keeps", text: "Find every room in Old Town by torchlight.", reward: 25 },
-  { id: "bones", name: "Loaded Bones", text: "Beat the innkeeper at dice.", reward: 40 },
-  { id: "relics", name: "Handle With Care", text: "Look over four relics in the Hall of Accolades.", reward: 25 },
-  { id: "relay", name: "Word for Word", text: "Carry a message down Tusk Street without a slip.", reward: 30 },
-  { id: "case", name: "The Missing Bell", text: "Name the thief at the playhouse in the Games Quarter.", reward: 35 },
-  { id: "arms", name: "A Name and Arms", text: "Design your own coat of arms.", reward: 20 },
-  { id: "margins", name: "Life in the Margins", text: "Find the seven creatures hiding about the realm.", reward: 60 },
-] as const;
-export type QuestId = (typeof QUESTS)[number]["id"];
 
 export const regionOf = (id: RegionId) => REGIONS.find((r) => r.id === id)!;
 export const inRegion = (id: RegionId) => PROJECTS.filter((p) => p.region === id);
 
-/** Shown in the Keep's book, on the scroll and on the board outside the Keep. */
+/** Shown at the top of the scroll and in the Keep's book. */
 export const INTRO = {
   who: "I'm a small indie developer, working for Tutla Studios along with a small team. This portfolio is a culmination of 8 years of work and collection of skills",
   what: "Minecraft mods and plugins in Java. Discord bots in Python. Websites in TypeScript. And, when an ordinary language will not do, a new language.",

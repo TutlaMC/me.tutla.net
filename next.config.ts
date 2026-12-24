@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Art is pre-sized by scripts/build-art.py, so the image optimiser (a past source of CVEs) stays off.
   images: { unoptimized: true },
+  // The scroll lived at its own address while the front page was a map.
+  async redirects() { return [{ source: "/scroll", destination: "/", permanent: true }]; },
   async headers() {
     return [
       { source: "/:path*", headers },

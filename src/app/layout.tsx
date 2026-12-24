@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://me.tutla.net"),
   title: { default: "TutlaMC: a realm of works", template: "%s · TutlaMC" },
   description:
-    "The portfolio of TutlaMC, founder of Tutla Studios, as a medieval world you can ride through. Minecraft mods, programming languages, Discord tools and more.",
+    "The portfolio of TutlaMC, founder of Tutla Studios, as one illuminated scroll with halls to open and games to play. Skills, awards, Minecraft mods, programming languages, Discord tools and more.",
   icons: { icon: "/icon.png" },
   openGraph: { title: "TutlaMC: a realm of works", url: "https://me.tutla.net", type: "website" },
 };

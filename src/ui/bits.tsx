@@ -12,7 +12,6 @@ export function Cut({ name, className, h, flip, alt = "", eager }: { name: strin
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={picUrl(name)} alt={alt} width={h ? Math.round((h * a.w) / a.h) : a.w} height={h ?? a.h} className={className} draggable={false} loading={eager ? "eager" : "lazy"} decoding="async" style={flip ? { transform: "scaleX(-1)" } : undefined} />;
 }
-export const facing = (name: string) => art[name].face;
 
 /** A native dialog: focus trapping and Escape come from the browser. */
 export function Dialog({ label, onClose, children, className = "" }: { label: string; onClose: () => void; children: ReactNode; className?: string }) {
@@ -46,4 +45,9 @@ export function Facts({ p, stats }: { p: Project; stats: Stats }) {
 
 export function ProjectBody({ p, stats }: { p: Project; stats: Stats }) {
   return <><p className="kind">{p.kind}</p><h3>{p.name}</h3><p>{describe(p, stats)}</p><Facts p={p} stats={stats} /><Links p={p} /></>;
+}
+
+/** Full cards, for an opened section. */
+export function Cards({ items, stats }: { items: Project[]; stats: Stats }) {
+  return <ul className="cards">{items.map((p) => <li key={p.id}><Cut name={p.art} h={120} className={p.status} /><div><ProjectBody p={p} stats={stats} /></div></li>)}</ul>;
 }

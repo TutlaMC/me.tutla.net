@@ -2,7 +2,9 @@ import * as THREE from "three";
 import ART from "@/data/art.json";
 import { picUrl } from "@/data/pic";
 import type { Accolade } from "@/data/realm";
-import { TINCTURES } from "@/ui/arms";
+
+/** Colours of the hanging banners: four dark cloths, then the two metals. */
+const DYES = ["#a32b23", "#23408c", "#2c6a48", "#5b3577", "#e2b84a", "#efe9da"];
 
 const art = ART as unknown as Record<string, { w: number; h: number }>;
 /** The great hall: a colonnade with relics on plinths. Move along it, then lift one and turn it. */
@@ -45,7 +47,7 @@ export class Hall {
   private glass(round: boolean, seed = 3) { const cols = ["#2a55c9", "#c32f25", "#e7b437", "#2f8a55", "#7b3fa3", "#f3e6c0"]; return this.tex(256, round ? 256 : 512, (g) => { const w = 256, h = round ? 256 : 512; g.lineWidth = 5; g.strokeStyle = "#0b0705"; let k = seed;
     if (round) { for (let ring = 4; ring > 0; ring--) for (let i = 0; i < 12; i++) { g.beginPath(); g.moveTo(128, 128); g.arc(128, 128, ring * 32, (i / 12) * 6.2832 + ring * 0.26, ((i + 1) / 12) * 6.2832 + ring * 0.26); g.closePath(); g.fillStyle = cols[(i * ring + ring) % 5]; g.fill(); g.stroke(); } g.beginPath(); g.arc(128, 128, 17, 0, 7); g.fillStyle = "#f3e6c0"; g.fill(); g.stroke(); return; }
     g.beginPath(); g.moveTo(6, h); g.lineTo(6, 150); g.quadraticCurveTo(10, 50, w / 2, 6); g.quadraticCurveTo(w - 10, 50, w - 6, 150); g.lineTo(w - 6, h); g.closePath(); g.save(); g.clip(); for (let y = 0; y < h; y += 64) for (let x = 0; x < w; x += 64) { k = (k * 7 + 5) % 31; g.fillStyle = cols[k % 5]; g.beginPath(); g.moveTo(x + 32, y); g.lineTo(x + 64, y + 32); g.lineTo(x + 32, y + 64); g.lineTo(x, y + 32); g.fill(); g.stroke(); g.fillStyle = cols[(k + 2) % 6]; g.globalAlpha = 0.75; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 32, y); g.lineTo(x, y + 32); g.fill(); g.beginPath(); g.moveTo(x + 64, y + 64); g.lineTo(x + 32, y + 64); g.lineTo(x + 64, y + 32); g.fill(); g.globalAlpha = 1; } g.restore(); g.lineWidth = 10; g.stroke(); }); }
-  private cloth(i: number) { const a = TINCTURES[i % 4][1], b = TINCTURES[4 + (i % 2)][1]; return this.tex(128, 256, (g) => { g.beginPath(); g.moveTo(0, 0); g.lineTo(128, 0); g.lineTo(128, 210); g.lineTo(64, 256); g.lineTo(0, 210); g.closePath(); g.clip(); g.fillStyle = a; g.fillRect(0, 0, 128, 256); g.fillStyle = b; if (i % 3 === 0) g.fillRect(48, 0, 32, 256); else if (i % 3 === 1) { g.beginPath(); g.moveTo(0, 150); g.lineTo(64, 80); g.lineTo(128, 150); g.lineTo(128, 190); g.lineTo(64, 120); g.lineTo(0, 190); g.fill(); } else for (let k = 0; k < 6; k++) { g.beginPath(); g.arc(36 + (k % 2) * 56, 50 + (k >> 1) * 56, 15, 0, 7); g.fill(); } }); }
+  private cloth(i: number) { const a = DYES[i % 4], b = DYES[4 + (i % 2)]; return this.tex(128, 256, (g) => { g.beginPath(); g.moveTo(0, 0); g.lineTo(128, 0); g.lineTo(128, 210); g.lineTo(64, 256); g.lineTo(0, 210); g.closePath(); g.clip(); g.fillStyle = a; g.fillRect(0, 0, 128, 256); g.fillStyle = b; if (i % 3 === 0) g.fillRect(48, 0, 32, 256); else if (i % 3 === 1) { g.beginPath(); g.moveTo(0, 150); g.lineTo(64, 80); g.lineTo(128, 150); g.lineTo(128, 190); g.lineTo(64, 120); g.lineTo(0, 190); g.fill(); } else for (let k = 0; k < 6; k++) { g.beginPath(); g.arc(36 + (k % 2) * 56, 50 + (k >> 1) * 56, 15, 0, 7); g.fill(); } }); }
   /** A flat cutout given body by stacking it: cheap, and it reads as carved. */
   private relic(name: string) {
     const g = new THREE.Group(), a = art[name], k = 1.5 / Math.max(a.w, a.h), geo = new THREE.PlaneGeometry(a.w * k, a.h * k), t = new THREE.TextureLoader().load(picUrl(name)); t.colorSpace = THREE.SRGBColorSpace;

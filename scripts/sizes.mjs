@@ -1,5 +1,5 @@
-// Usage: node scripts/sizes.mjs <width>x<height> <panels|rest> [shot-dir]   Opens every panel, or every page, card and menu, at one screen size.
-// Fails on sideways overflow, on buttons under 44 px, and on panels that leave the screen. Needs the dev server.
+// Usage: node scripts/sizes.mjs <width>x<height> <games|rooms> [shot-dir]   Opens every game and menu, or every section and page, at one screen size.
+// Fails on sideways overflow, on buttons under 44 px, and on panels that leave the screen.
 import { chromium } from "playwright-core";
 const [size, half, dir] = process.argv.slice(2), [width, height] = size.split("x").map(Number), url = process.env.URL ?? "http://localhost:3000", touch = Math.min(width, height) <= 800;
 const b = await chromium.launch({ executablePath: "/usr/bin/chromium", args: ["--use-angle=gl", "--enable-gpu", "--ignore-gpu-blocklist"] });
@@ -12,23 +12,20 @@ const check = async (name) => { seen++; for (const m of await p.evaluate(() => {
   if (document.documentElement.scrollWidth > vw + 1) out.push(`page overflows by ${document.documentElement.scrollWidth - vw}`);
   if (box) { if (box.scrollWidth > box.clientWidth + 1) out.push(`panel overflows by ${box.scrollWidth - box.clientWidth}`); const r = box.getBoundingClientRect(); if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) out.push("panel leaves the screen"); }
   for (const e of root.querySelectorAll("button, a, input, textarea, select")) {
-    if (e.disabled || e.matches(".seat") /* 7 px more to press on each side, from ::before */ || e.closest(".labels, nextjs-portal, [inert]") || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    if (e.disabled || e.matches(".seat") /* 7 px more to press on each side, from ::before */ || e.closest("nextjs-portal, [inert]") || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
     const r = e.getBoundingClientRect(); if (!r.width) continue; if (e.tagName === "A" && getComputedStyle(e).display === "inline") continue; // a link in a sentence
     const n = (e.getAttribute("aria-label") || e.textContent || e.type).trim().slice(0, 24);
     if (r.height < 43.5 && !(e.tagName === "A" && e.closest("p.meta, footer"))) out.push(`"${n}" (${e.closest("[class]")?.className}) is ${r.width | 0}x${r.height | 0}`);
     const cx = r.left + r.width / 2, cy = r.top + r.height / 2, top = cx > 0 && cy > 0 && cx < innerWidth && cy < innerHeight && document.elementFromPoint(cx, cy); if (top && !e.contains(top) && !top.contains(e) && !top.closest(".scroll nav")) out.push(`"${n}" is covered by ${top.className || top.tagName}`);
     if (r.width < 43.5) out.push(`"${n}" (${e.closest("[class]")?.className}) is ${r.width | 0}x${r.height | 0}`);
-    if (!d && e.closest(".realm") && (r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1)) out.push(`"${n}" is off the screen`);
   } return out; })) bad.add(`${name}: ${m}`); };
-if (half === "rest") for (const u of ["/scroll", "/credits", "/nowhere"]) { await p.goto(url + u); await p.waitForTimeout(250); await check(u); if (u === "/scroll") await shot("scroll"); }
-await p.goto(url); await p.waitForSelector(".realm.ready", { timeout: 60000 }); await p.waitForTimeout(2000); await check("title"); await shot("title");
-await p.click(".title .btn"); await p.waitForTimeout(1500); await check("riding"); await shot("riding");
-await p.locator(".hud-nav button").first().click(); await p.waitForTimeout(1700); await check("map"); await shot("map"); await p.locator(".hud-nav button").first().click();
-const close = async () => { await p.keyboard.press("Escape"); await p.waitForTimeout(120); };
-const open = async (id) => { await p.evaluate((i) => realm.jump(i), id); await p.waitForTimeout(150); await p.locator(".prompt .btn").click({ timeout: 5000 }); await p.waitForSelector("dialog[open]"); await p.waitForTimeout(500); };
-if (half === "panels") for (const id of ["guild", "square", "tusan", "discord", "modrinth", "games", "workshops", "oldtown", "keep", "hall", "tavern", "ravens"]) {
-  try { await open(id); await p.waitForSelector("dialog .place-head", { timeout: 9000 }); await p.waitForTimeout(500); await check(id); await shot(id); if (id === "guild" || id === "keep") { const c = p.locator("dialog .chips").first().locator("button"); for (let i = 1; i < (await c.count()); i++) { await c.nth(i).click(); await p.waitForTimeout(350); await check(`${id} view ${i}`); await shot(`${id}${i}`); } } } catch (e) { bad.add(`${id}: ${e.message.split("\n")[0]}`); } await close();
+await p.goto(url); await p.waitForTimeout(700);
+if (half === "rooms") { await check("closed"); await shot("closed"); for (const u of ["/credits", "/nowhere"]) { await p.goto(url + u); await p.waitForTimeout(250); await check(u); } await p.goto(url); await p.waitForTimeout(700); }
+for (const id of half === "rooms" ? ["about", "square", "tusan", "discord", "minecraft", "games", "contact"] : []) {
+  try { await p.locator(`#${id}-open`).click(); await p.waitForSelector(`.room#${id}-open`); await p.waitForFunction(() => !document.querySelector(".unlocking")); await p.waitForTimeout(800); await check(id); await shot(id); if (id === "square") { await p.locator(".street button").first().click(); await p.waitForTimeout(1500); await check("door"); } } catch (e) { bad.add(`${id}: ${e.message.split("\n")[0]}`); }
 }
-if (half === "rest") for (const id of ["manhunt", "craft-0", "skills-1", "course-0", "service-0", "time-2", "accolade-1", "mun-0", "contact-0", "gate-w"]) { try { await open(id); await check(id); if (/manhunt|service/.test(id)) await shot(id); } catch (e) { bad.add(`${id}: ${e.message.split("\n")[0]}`); } await close(); }
-if (half === "rest") for (let i = 1; i <= 5; i++) { await p.locator(".hud-nav button").nth(i).click(); await p.waitForTimeout(400); await check(`menu ${i}`); if (i < 3) await shot(`menu${i}`); await close(); }
+const close = async () => { await p.keyboard.press("Escape"); await p.waitForFunction(() => !document.querySelector("dialog")); };
+if (half === "rooms") for (const f of [0, 0.5, 1]) { await p.evaluate((q) => { const m = document.querySelector(".march"); scrollTo({ top: m.getBoundingClientRect().top + scrollY + (m.offsetHeight - m.firstElementChild.offsetHeight) * q, behavior: "instant" }); }, f); await p.waitForTimeout(900); await check(`story ${f}`); await shot(`story${f}`); if (f === 0.5) { const c = await p.evaluate(() => { const m = document.querySelector(".march"); return m.classList.contains("plain") ? "plain" : [...document.querySelectorAll(".frieze li")].some((l) => l.getBoundingClientRect().bottom > innerHeight + 1) ? "cut" : "held"; }); console.log(`     ${size} story: ${c}`); if (c === "cut") bad.add("story: a moment is cut off"); } }
+if (half === "games") { for (const id of ["anvil", "relics", "stage", "case"]) { try { await p.locator(`#play-${id}`).click(); await p.waitForSelector("dialog .place-head", { timeout: 9000 }); await p.waitForFunction(() => !document.querySelector(".unlocking")); await p.waitForTimeout(700); await check(id); await shot(id); } catch (e) { bad.add(`${id}: ${e.message.split("\n")[0]}`); } await close(); }
+  await p.locator(".creature").first().click(); await p.waitForTimeout(600); await check("creature"); await close(); }
 console.log(bad.size ? "FAIL" : "ok  ", size, half, `${seen} screens`, bad.size ? "\n     " + [...bad].slice(0, 40).join("\n     ") : ""); if (bad.size) process.exitCode = 1; await b.close();
