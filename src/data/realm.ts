@@ -255,7 +255,7 @@ export const INTRO = {
 export const NUMBERS: { value: (s: Stats) => string; label: string }[] = [
   { value: (s) => n(s.total), label: "Modrinth downloads" },
   { value: () => String(PROJECTS.filter((p) => !p.status).length), label: "working projects" },
-  { value: () => "120K", label: "members in the largest community I helped run" },
+  { value: () => "~500k", label: "Members managed, moderated/administered" },
   { value: () => "#1", label: "manhunt plugin on Modrinth" },
   { value: () => "8", label: "years of building" },
 ];
