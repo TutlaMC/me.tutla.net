@@ -45,9 +45,9 @@ export async function getStats(): Promise<Stats> {
     }
   }
   const text = studio.status === "fulfilled" ? studio.value : "", story = parseStory(text), list = studioWords(text); if (story.length) out.story = story;
-  // GitHub's own description first, then the README, tutla.net or Modrinth. What is still missing keeps its saved text.
+  // GitHub's own description first (tutla.net's where the project asks for it), then the README or Modrinth. What is still missing keeps its saved text.
   for (const p of PROJECTS) {
-    const page = pages[readmes.indexOf(p)], words = about[slug(p)] || (page?.status === "fulfilled" && readmeIntro(page.value)) || (p.words === "studio" && list[p.name]) || (p.words !== "readme" && summary[p.modrinth ?? ""]);
+    const page = pages[readmes.indexOf(p)], words = (p.words === "studio" && list[p.name]) || about[slug(p)] || (page?.status === "fulfilled" && readmeIntro(page.value)) || (p.words !== "readme" && summary[p.modrinth ?? ""]);
     if (words) out.words[p.id] = words;
   }
   return out;

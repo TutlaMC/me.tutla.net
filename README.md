@@ -33,6 +33,6 @@ node scripts/play.mjs stage        # plays one part in Chromium
 node scripts/perf.mjs              # weight and frame times; needs a production server on port 3100
 ```
 
-`play.mjs` parts: open, history, book, square, story, accolades, experience, anvil, relics, stage, case, creatures, phone, phone2, phone3, pages.
+`play.mjs` parts: open, history, book, square, story, work, accolades, experience, anvil, relics, stage, case, creatures, phone, phone2, phone3, pages.
 
 The map this site used to be is in git, up to commit `436e1c8`.

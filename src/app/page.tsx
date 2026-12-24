@@ -31,11 +31,12 @@ function To({ p, btn }: { p: Project; btn?: boolean }) {
 /** Won against other people, so it goes in front. The rest of the list follows. */
 const WON = ["coding", "iimun", "olympiad", "typing"];
 
-const BEST = ["manhunt", "tusk", "riddance", "medieval", "tuskcord"];
+/** One spread each. Projects in the same row share a spread. */
+const BEST = [["manhunt"], ["ctml", "tums"], ["riddance"], ["assistant"], ["tuskcord"]];
 
 export default async function Scroll() {
   const stats = await getStats(), won = WON.map((id) => ACCOLADES.find((a) => a.id === id)!), rest = ACCOLADES.filter((a) => !WON.includes(a.id));
-  const best = BEST.map((id) => PROJECTS.find((p) => p.id === id)!), wards = REGIONS.filter((r) => r.ward), others = (id: string) => PROJECTS.filter((p) => p.region === id && !BEST.includes(p.id));
+  const best = BEST.map((ids) => ids.map((id) => PROJECTS.find((p) => p.id === id)!)), wards = REGIONS.filter((r) => r.ward), others = (id: string) => PROJECTS.filter((p) => p.region === id && !BEST.flat().includes(p.id));
   return (
     <Halls stats={stats}><main className="scroll">
       <div className="vine left" aria-hidden /><div className="vine right" aria-hidden />
@@ -67,7 +68,8 @@ export default async function Scroll() {
 
       <section id="work" className="leaf-work"><div className="wrap">
         <Illuminated word="Finest work" initial="i_f" />
-        {best.map((p, i) => <article key={p.id} className={i % 2 ? "spread flip" : "spread"}><div className={`plate f${i % 4}`}><Pic name={p.art} /></div><div><h3>{p.name}</h3><p className="claim">{p.featured}</p><p>{describe(p, stats)}</p><p className="meta">{facts(p, stats)}</p><To p={p} btn /></div></article>)}
+        {best.map((ps, i) => { const pair = ps.length > 1; return <article key={ps[0].id} className={i % 2 ? "spread flip" : "spread"}><div className={`plate f${i % 4}${pair ? " pair" : ""}`}>{ps.map((p) => <Pic key={p.id} name={p.art} />)}</div>
+          <div>{pair && <h3>{ps.map((p) => p.name).join(" & ")}</h3>}{ps.map((p) => <div key={p.id} className={pair ? "half" : undefined}>{pair ? <h4>{p.name}</h4> : <h3>{p.name}</h3>}<p className="claim">{p.featured}</p><p>{describe(p, stats)}</p><p className="meta">{facts(p, stats)}</p><To p={p} btn /></div>)}</div></article>; })}
       </div><Creature id="rabbit" side="right" /></section>
 
       <section id="service" className="leaf-service"><div className="wrap">
@@ -81,7 +83,7 @@ export default async function Scroll() {
       </div><Creature id="fox" side="right" /></section>
 
       <section id="projects" className="leaf-projects"><div className="wrap">
-        <Illuminated word="Directory of works" initial="i_d">Everything else, by the quarter of the city it stands in. The five above are not repeated here, unless you open their quarter.</Illuminated>
+        <Illuminated word="Directory of works" initial="i_d">Picture all my projects as a medieval city. Every kind of work has a quarter of its own, and every project is a building in it. Pick a quarter and walk in.</Illuminated>
         <Directory groups={wards.map((r) => { const mine = others(r.id); return { id: r.id, name: r.kind, count: mine.length, body: <><header><Pic name={r.art} /><h3>{r.name}</h3><Bar id={r.id} /></header><Room id={r.id}><ul className="works">{mine.map((p) => <li key={p.id}><h4>{p.name}{p.status && <small>{{ ruin: "offline", fork: "fork", retired: "retired" }[p.status]}</small>}</h4><p>{describe(p, stats)}</p><p className="meta">{facts(p, stats)}</p><To p={p} /></li>)}</ul>{!mine.length && <p className="works">{inRegion(r.id).map((p) => p.name).join(" and ")} stands here so far, and has a page of its own among the finest work above.</p>}</Room></> }; })} />
       </div><Creature id="hare" side="left" /></section>
 

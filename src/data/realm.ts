@@ -18,7 +18,7 @@ export interface Project {
   desc: string; tech: string[];
   url?: string; repo?: string; wiki?: string;
   modrinth?: string; github?: string;
-  /** Where its description is read when GitHub has none: the opening of its README, or its entry on tutla.net. Otherwise Modrinth. */
+  /** Where else its description is read. "studio": its entry on tutla.net, ahead of GitHub. "readme": the opening of its README, if GitHub has none. Otherwise Modrinth. */
   words?: "readme" | "studio";
   status?: "ruin" | "fork" | "retired";
   /** Which row of the Minecraft Quarter it stands in. Without one, it is a toolmaker. */
@@ -55,11 +55,11 @@ export const PROJECTS: Project[] = [
   // Languages
   { id: "tusanlib", name: "Tusan", words: "readme", region: "tusan", kind: "Language framework", art: "cathedral",
     desc: "Library for creating programming languages, compilers & translators. Planned to be ported to Java, Javascript & C++ soon.", tech: ["Python", "Java"], repo: gh("Tutla-Studios/tusan"), wiki: wiki("tusan"), github: "Tutla-Studios/tusan" },
-  { id: "tusk", name: "Tusk", featured: "A programming language, designed and built from the ground up.", region: "tusan", kind: "Discord bot language", art: "cat1",
+  { id: "tusk", name: "Tusk", region: "tusan", kind: "Discord bot language", art: "cat1",
     desc: "Skript for Discord", tech: ["Python", "Tusan", "Discord"], url: "https://tusk.tutla.net", repo: gh("Tutla-Studios/Tusk"), wiki: wiki("tusk"), github: "Tutla-Studios/Tusk" },
-  { id: "tums", name: "Tums", words: "readme", region: "tusan", kind: "Minecraft scripting", art: "cat2",
+  { id: "tums", name: "Tums", words: "readme", featured: "Write Minecraft mods in plain English.", region: "tusan", kind: "Minecraft scripting", art: "cat2",
     desc: "A Minecraft mod and plugin that makes Minecraft development simpler", tech: ["Java", "Tusan", "Minecraft"], url: mr("tums"), repo: gh("Tutla-Studios/tums"), wiki: wiki("tums"), modrinth: "tums", github: "Tutla-Studios/tums" },
-  { id: "ctml", name: "CTML", region: "tusan", kind: "Minecraft UI", art: "cat4",
+  { id: "ctml", name: "CTML", featured: "Screens, HUDs and holograms without touching Java.", region: "tusan", kind: "Minecraft UI", art: "cat4",
     desc: "HTML for Minecraft UI", tech: ["Java", "Minecraft"], url: mr("ctml"), repo: gh("Tutla-Studios/ctml"), wiki: wiki("ctml"), modrinth: "ctml", github: "Tutla-Studios/ctml" },
 
   // Mods and plugins
@@ -89,7 +89,7 @@ export const PROJECTS: Project[] = [
   // Sites
   { id: "home", name: "tutla.net", region: "square", kind: "Studio site", art: "city",
     desc: "The front gate of Tutla Studios: projects, blog and the people behind them.", tech: ["TypeScript", "Next.js", "Tailwind CSS", "PostgreSQL"], url: "https://tutla.net" },
-  { id: "medieval", name: "Medieval Asset Library", featured: "Every picture on this page came out of it.", region: "square", kind: "Open library", art: "house7",
+  { id: "medieval", name: "Medieval Asset Library", region: "square", kind: "Open library", art: "house7",
     desc: "World's largest medieval asset library: 9,094 free transparent PNG cutouts from real manuscripts. People, animals, armour, weapons, frames, initials. Public domain, CC0 and CC BY.", tech: ["Python", "Docker"], url: "https://medieval.tutla.net", repo: gh("Tutla-Studios/medieval-manuscript-assets"), github: "Tutla-Studios/medieval-manuscript-assets" },
   { id: "riddance", name: "Riddance", featured: "A new mystery to solve every day.", region: "games", kind: "Daily game", art: "playhouse",
     desc: "A free murder mystery every day. Read the evidence, question the suspects and name the killer.", tech: ["TypeScript", "React", "Vite", "Tailwind CSS", "PostgreSQL"], url: "https://riddance.tutla.net" },
@@ -119,8 +119,8 @@ export const PROJECTS: Project[] = [
     desc: "A list of open-source intelligence tools. Offline, source still up.", tech: ["HTML"], repo: gh("Tutla-Studios/osint.tutla.net") },
 
   // Bots, systems and tools
-  { id: "assistant", name: "Tutla Assistant", region: "discord", kind: "Discord bot", art: "her1",
-    desc: "Official Tutla Assistant Bot source code", tech: ["Python", "Discord"], url: "https://assistant.tutla.net", repo: gh("Tutla-Studios/tutla-assistant"), github: "Tutla-Studios/tutla-assistant" },
+  { id: "assistant", name: "Tutla Assistant", words: "studio", featured: "One bot with moderation, AI and a modding system of its own.", region: "discord", kind: "Discord bot", art: "c_rose1",
+    desc: "A feature rich Discord bot loaded with QoL commands, AI integration, a modding system, moderation and a full command framework. Free and open source.", tech: ["Python", "Discord"], url: "https://assistant.tutla.net", repo: gh("Tutla-Studios/tutla-assistant"), github: "Tutla-Studios/tutla-assistant" },
   { id: "machia", name: "MachiaOS", words: "studio", region: "workshops", kind: "Linux distribution", art: "her2",
     desc: "An innovative Linux distro specifically designed for programmers and gamers who are sick of setting things up & slow productivity workflows. Just boot and it comes with everything you need.", tech: ["Linux", "Bash"] },
   { id: "twoice", name: "Twoice", words: "studio", region: "workshops", kind: "Linux audio", art: "her3",
