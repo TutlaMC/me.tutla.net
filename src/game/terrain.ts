@@ -1,4 +1,6 @@
+import { MARKS } from "@/data/landmarks";
 import { PROJECTS, REGIONS, WORLD } from "@/data/realm";
+import { FIELD, GATES, MAIN, PLAZA, ROOFS, WALL, wallDistance, type P } from "./city";
 
 /** The lie of the land. Pure and seeded, so the same place is always in the same place. */
 
@@ -18,7 +20,6 @@ function noise(x: number, y: number) {
 }
 const fbm = (x: number, y: number) => noise(x, y) * 0.55 + noise(x * 2.1 + 9, y * 2.1) * 0.28 + noise(x * 4.3, y * 4.3 + 5) * 0.17;
 
-type P = [number, number];
 /** Catmull-Rom through control points. */
 export function spline(pts: P[], step = 1.2): P[] {
   const out: P[] = [];
@@ -36,49 +37,38 @@ export function spline(pts: P[], step = 1.2): P[] {
 }
 
 export const RIVERS = [
-  spline([[40, -50], [34, -40], [27, -30], [24, -14], [27, 2], [33, 15], [46, 23], [58, 32], [62, 46], [66, 72]]),
-  spline([[-34, -30], [-30, -18], [-40, -8], [-52, 2], [-56, 12], [-50, 24], [-46, 40], [-50, 72]]),
+  spline([[66, -84], [54, -66], [44, -50], [37, -34], [39, -16], [35, 2], [32, 18], [35, 34], [29, 48], [25, 62], [24, 78], [16, 94], [18, 114]]),
+  spline([[118, -62], [106, -48], [98, -34], [110, -14], [126, 0], [142, 4], [164, 0]]),
 ];
-export const ROADS = [
-  spline([[0, 0], [12, 1], [26, 1], [40, 7], [52, 9], [56, 9]]),                 // keep - tourney
-  spline([[0, 0], [-10, 5], [-20, 12], [-30, 16]]),                              // keep - tavern
-  spline([[-30, 16], [-36, 4], [-40, -8], [-48, -20], [-57, -32]]),              // tavern - scriptorium
-  spline([[-30, 16], [-42, 21], [-54, 23], [-64, 27], [-72, 29]]),               // tavern - outlands
-  spline([[0, 0], [4, 12], [10, 22], [14, 33], [14, 43]]),                       // keep - city
-  spline([[14, 33], [24, 37], [34, 34], [42, 33]]),                              // city - ravens
-  spline([[42, 33], [45, 27], [47, 20], [52, 9]]),                               // ravens - tourney
-  spline([[0, 0], [-7, -12], [-4, -28], [2, -42], [6, -51]]),                    // keep - hall
-  spline([[2, -40], [16, -37], [30, -34], [46, -36], [56, -40], [62, -43]]),     // hall - forge
-  spline([[62, -43], [70, -28], [68, -12], [62, 0], [56, 9]]),                   // forge - tourney
-  ...PROJECTS.map((p) => { const r = REGIONS.find((q) => q.id === p.region)!; return spline([[r.x, r.z + 3], [(r.x + p.x) / 2 + (hash(p.x + 200, p.z + 200) - 0.5) * 5, (r.z + 3 + p.z) / 2 + 1], [p.x, p.z + 1.2]]); }),
-];
-const FLATS = [...REGIONS.map((r) => ({ x: r.x, z: r.z, r: r.size * 0.9 })), ...PROJECTS.map((p) => ({ x: p.x, z: p.z, r: 4 }))];
-
-function distTo(lines: P[][], x: number, z: number, max: number) {
-  let best = max * max;
-  for (const l of lines) for (let i = 0; i < l.length; i++) { const dx = l[i][0] - x, dz = l[i][1] - z, d = dx * dx + dz * dz; if (d < best) best = d; }
-  return Math.sqrt(best);
-}
+const main = MAIN.map((r) => spline(r.pts));
+/** Every building has a lane from its door to the nearest street. */
+const lanes: { x: number; z: number }[] = [...REGIONS, ...PROJECTS, ...MARKS.filter((m) => ["house", "craft", "plot", "mun"].includes(m.of))];
+const lane = ({ x, z }: { x: number; z: number }): P[] => {
+  let best = Infinity, to: P = [x, z]; for (const l of main) for (const q of l) { const d = (q[0] - x) ** 2 + (q[1] - z - 2) ** 2; if (d < best) { best = d; to = q; } }
+  return spline([[x, z + 1], [(x + to[0]) / 2 + (hash(x + 300, z + 300) - 0.5) * 1.5, (z + 2.4 + to[1]) / 2], to]);
+};
+/** Drawn and walked in this order: streets and roads first, then the lanes. */
+export const ROADS: { pts: P[]; w: number }[] = [...MAIN.map((r, i) => ({ pts: main[i], w: r.w })), ...lanes.map((p) => ({ pts: lane(p), w: 1.2 }))];
+const FLATS = [...REGIONS, ...MARKS].filter((p) => wallDistance(p.x, p.z) < 0).map((p) => ({ x: p.x, z: p.z, r: Math.max(2.4, p.size * 0.9) }));
 
 function rawHeight(x: number, z: number) {
-  const ex = x / 110, ez = z / 70;
+  const ex = x / 153, ez = z / 105;
   const edge = 1 - Math.pow(Math.pow(Math.abs(ex), 3) + Math.pow(Math.abs(ez), 3), 1 / 3);
-  const wob = (fbm(x * 0.05 + 40, z * 0.05 + 12) - 0.5) * 0.34;
-  let coast = edge + wob;
-  // An island off the west and a bay in the south-east.
-  coast -= 0.22 * Math.exp(-((x - 92) ** 2 + (z - 52) ** 2) / 300);
-  const land = smooth(-0.02, 0.22, coast);
-  let h = coast < 0 ? coast * 22 : 0.35 + land * 0.9;
+  const wob = (fbm(x * 0.045 + 40, z * 0.045 + 12) - 0.5) * 0.3;
+  // A bay in the south-east and a bite out of the north-west.
+  const coast = edge + wob - 0.2 * Math.exp(-((x - 132) ** 2 + (z - 84) ** 2) / 420) - 0.16 * Math.exp(-((x + 140) ** 2 + (z + 88) ** 2) / 500);
+  const land = smooth(-0.02, 0.17, coast);
+  let h = coast < 0 ? coast * 28 : 0.35 + land * 0.9;
   if (coast >= 0) {
     h += land * fbm(x * 0.06, z * 0.06) * 2.0;
     const ridge = 1 - Math.abs(noise(x * 0.085 + 3, z * 0.085 + 7) * 2 - 1);
-    const mt = Math.exp(-((x - 68) ** 2 / 900 + (z + 50) ** 2 / 330));
-    h += land * mt * (4 + ridge * ridge * 12);
-    const west = Math.exp(-((x + 92) ** 2 / 380 + (z + 18) ** 2 / 700));
-    h += land * west * (2 + ridge * 6);
-    h += land * 3.4 * Math.exp(-((x - 6) ** 2 / 500 + (z + 58) ** 2 / 90));
+    h += land * Math.exp(-((x - 112) ** 2 / 1100 + (z + 74) ** 2 / 360)) * (4 + ridge * ridge * 12);
+    h += land * Math.exp(-((x + 146) ** 2 / 300 + (z + 34) ** 2 / 900)) * (2 + ridge * 6);
+    h += land * 3.2 * Math.exp(-((x - 30) ** 2 / 600 + (z + 86) ** 2 / 90));
   }
-  return h;
+  // The city stands on a low, level shelf.
+  const d = wallDistance(x, z);
+  return d > -9 ? lerp(h, 1.55 + noise(x * 0.05, z * 0.05) * 0.5, smooth(-9, -1.5, d)) : h;
 }
 
 const STEP = 0.5;
@@ -92,7 +82,7 @@ export function buildTerrain() {
   if (built) return; built = true;
   const near = new Float32Array(GW * GH).fill(9);
   for (const l of RIVERS) for (let q = 0; q < l.length; q++) {
-    const [px, pz] = l[q], thin = (1 - smooth(0, 26, q)) * 3.2; // springs start narrow
+    const [px, pz] = l[q], thin = (1 - smooth(0, 26, q)) * 3.2 + (wallDistance(px, pz) > -4 ? 0.9 : 0); // springs start narrow
     const ci = Math.round((px + WORLD.w / 2) / STEP), cj = Math.round((pz + WORLD.h / 2) / STEP);
     for (let j = cj - 12; j <= cj + 12; j++) for (let i = ci - 12; i <= ci + 12; i++) {
       if (i < 0 || j < 0 || i >= GW || j >= GH) continue;
@@ -102,7 +92,7 @@ export function buildTerrain() {
   for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
     const x = i * STEP - WORLD.w / 2, z = j * STEP - WORLD.h / 2, k = j * GW + i;
     let h = rawHeight(x, z);
-    for (let q = 0; q < FLATS.length; q++) { const f = FLATS[q], d = (x - f.x) ** 2 + (z - f.z) ** 2; if (d < f.r * f.r * 3.2) h = lerp(flatH[q], h, smooth(f.r * 0.7, f.r * 1.75, Math.sqrt(d))); }
+    for (let q = 0; q < FLATS.length; q++) { const f = FLATS[q]; if (Math.abs(x - f.x) > f.r * 1.8 || Math.abs(z - f.z) > f.r * 1.8) continue; const d = (x - f.x) ** 2 + (z - f.z) ** 2; if (d < f.r * f.r * 3.2) h = lerp(flatH[q], h, smooth(f.r * 0.7, f.r * 1.75, Math.sqrt(d))); }
     const n = near[k]; if (n < 6) h = Math.min(h, lerp(-1.1, h, smooth(0.8, 5.5, n)));
     heights[k] = h;
   }
@@ -113,17 +103,46 @@ export function heightAt(x: number, z: number) {
   const i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, k = j * GW + i;
   return lerp(lerp(heights[k], heights[k + 1], u), lerp(heights[k + GW], heights[k + GW + 1], u), v);
 }
+export { GATES, WALL };
 export const groundAt = (x: number, z: number) => Math.max(0.02, heightAt(x, z));
 
 export function forestAt(x: number, z: number) {
+  if (wallDistance(x, z) > -6) return 0;
   const f = fbm(x * 0.045 + 70, z * 0.045 + 31);
-  const north = Math.exp(-((x + 60) ** 2 / 1100 + (z + 38) ** 2 / 500)) * 0.34;
-  const west = Math.exp(-((x + 84) ** 2 / 500 + (z - 40) ** 2 / 300)) * 0.2;
-  return smooth(0.52, 0.66, f + north + west);
+  const north = Math.exp(-((x + 20) ** 2 / 3000 + (z + 84) ** 2 / 500)) * 0.2;
+  const west = Math.exp(-((x + 132) ** 2 / 500 + (z - 52) ** 2 / 700)) * 0.26, east = Math.exp(-((x - 124) ** 2 / 400 + (z - 14) ** 2 / 500)) * 0.2;
+  return smooth(0.52, 0.66, f + north + west + east);
 }
 export function fieldAt(x: number, z: number) {
-  const near = Math.exp(-((x - 0) ** 2 / 500 + (z - 16) ** 2 / 260)) + Math.exp(-((x + 26) ** 2 / 180 + (z - 26) ** 2 / 160));
-  return near > 0.32 && noise(x * 0.12, z * 0.12) > 0.35 ? 1 : 0;
+  const d = wallDistance(x, z); if (d > -4 || d < -30) return 0;
+  return (z > 40 || x < -70) && noise(x * 0.1, z * 0.1) > 0.4 ? 1 : 0;
+}
+
+// --- The houses nobody has asked about --------------------------------------
+
+export interface House { art: string; x: number; z: number; h: number; flip: number }
+let houses: House[] | null = null;
+/** Fills the city: along the streets first, then the yards behind. `few` leaves out nearly half, for phones. */
+export function buildHouses(few = false): House[] {
+  if (houses) return houses; buildTerrain();
+  const out: House[] = [], R = rng(1421), quarters = REGIONS.filter((r) => r.city), stand = [...REGIONS, ...PROJECTS, ...MARKS].filter((p) => wallDistance(p.x, p.z) > -3);
+  // Distance to the nearest road, kept on a one unit grid.
+  const near = new Float32Array(WORLD.w * WORLD.h).fill(9);
+  for (const r of ROADS) for (const [px, pz] of r.pts) { const ci = Math.round(px + WORLD.w / 2), cj = Math.round(pz + WORLD.h / 2); for (let j = cj - 5; j <= cj + 5; j++) for (let i = ci - 5; i <= ci + 5; i++) { if (i < 0 || j < 0 || i >= WORLD.w || j >= WORLD.h) continue; const k = j * WORLD.w + i, d = Math.hypot(i - WORLD.w / 2 - px, j - WORLD.h / 2 - pz) - r.w / 2; if (d < near[k]) near[k] = d; } }
+  const put = (x: number, z: number) => {
+    if (wallDistance(x, z) < 2.8 || heightAt(x, z) < 0.9 || heightAt(x, z + 1.5) < 0.6 || near[Math.round(z + WORLD.h / 2) * WORLD.w + Math.round(x + WORLD.w / 2)] < 1) return;
+    if ((x - PLAZA.x) ** 2 + (z - PLAZA.z) ** 2 < (PLAZA.r + 1) ** 2 || (x > FIELD.x0 - 2 && x < FIELD.x1 + 2 && z > FIELD.z0 - 1 && z < FIELD.z1 + 3)) return;
+    // Leave the ground in front of a sign clear, and more of it than behind.
+    for (const p of stand) { const dz = z - p.z, r = p.size * 0.42 + 1.6; if ((x - p.x) ** 2 + (dz > 0 ? dz * 0.72 : dz * 1.2) ** 2 < r * r) return; }
+    for (const h of out) if ((h.x - x) ** 2 + ((h.z - z) * 1.2) ** 2 < 6.6) return;
+    let q = quarters[0], bd = Infinity; for (const r of quarters) { const d = (r.x - x) ** 2 + (r.z - z) ** 2; if (d < bd) { bd = d; q = r; } }
+    const burnt = (x - 15) ** 2 + (z - 45) ** 2 < 150, set = burnt ? ["ruin1", "ruin2", "ruin3", "c_old1"] : ROOFS[q.id], art = set[(R() * set.length) | 0];
+    if (few && R() < 0.45) return;
+    out.push({ art, x, z, h: (burnt ? 2.8 : art.startsWith("c_tall") ? 5.2 : 3.9) + R() * 1.2, flip: R() < 0.5 ? -1 : 1 });
+  };
+  for (const r of ROADS) for (let i = 0; i < r.pts.length - 1; i += 2) { const [ax, az] = r.pts[i], [bx, bz] = r.pts[i + 1], l = Math.hypot(bx - ax, bz - az) || 1, o = r.w / 2 + 1.9; for (const s of [-1, 1]) put(ax - ((bz - az) / l) * o * s, az + ((bx - ax) / l) * o * s); }
+  for (let z = -46; z < 64; z += 2.8) for (let x = -82; x < 90; x += 2.8) put(x + (R() - 0.5) * 1.4, z + (R() - 0.5) * 1.4);
+  return (houses = out);
 }
 
 // --- Finding the way -------------------------------------------------------
@@ -132,12 +151,14 @@ const CELL = 2, CW = WORLD.w / CELL, CH = WORLD.h / CELL;
 let cost: Float32Array | null = null;
 function costs() {
   if (cost) return cost;
-  cost = new Float32Array(CW * CH);
+  cost = new Float32Array(CW * CH); const cell = (v: number, w: number) => Math.floor((v + w / 2) / CELL);
+  const road = new Uint8Array(CW * CH), built = new Uint8Array(CW * CH);
+  for (const r of ROADS) for (const [x, z] of r.pts) for (const dx of [-1, 0, 1]) for (const dz of [-1, 0, 1]) { const i = cell(x + dx, WORLD.w), j = cell(z + dz, WORLD.h); if (i >= 0 && j >= 0 && i < CW && j < CH) road[j * CW + i] = 1; }
+  for (const h of buildHouses()) built[cell(h.z, WORLD.h) * CW + cell(h.x, WORLD.w)] = 1;
   for (let j = 0; j < CH; j++) for (let i = 0; i < CW; i++) {
-    const x = (i + 0.5) * CELL - WORLD.w / 2, z = (j + 0.5) * CELL - WORLD.h / 2;
-    const road = distTo(ROADS, x, z, 3) < 1.5, h = heightAt(x, z);
+    const x = (i + 0.5) * CELL - WORLD.w / 2, z = (j + 0.5) * CELL - WORLD.h / 2, k = j * CW + i, h = heightAt(x, z);
     const slope = Math.abs(heightAt(x + 1, z) - heightAt(x - 1, z)) + Math.abs(heightAt(x, z + 1) - heightAt(x, z - 1));
-    cost[j * CW + i] = road ? 0.55 : h < 0.12 ? Infinity : 1.2 + slope * 0.7;
+    cost[k] = road[k] ? 0.55 : h < 0.12 || built[k] || Math.abs(wallDistance(x, z)) < 1.5 ? Infinity : 1.2 + slope * 0.7;
   }
   return cost;
 }

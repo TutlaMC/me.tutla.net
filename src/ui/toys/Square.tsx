@@ -6,8 +6,8 @@ import { collect, useSave } from "@/game/save";
 import { Cut, ProjectBody } from "../bits";
 import type { ToyProps } from "../Realm";
 
-export default function City({ stats }: ToyProps) {
-  const homes = inRegion("city"), [at, setAt] = useState<string | null>(null), [state, setState] = useState<"shut" | "knock" | "open">("shut"), save = useSave(), timer = useRef(0), inside = useRef<HTMLDivElement>(null);
+export default function Square({ stats }: ToyProps) {
+  const homes = inRegion("square"), [at, setAt] = useState<string | null>(null), [state, setState] = useState<"shut" | "knock" | "open">("shut"), save = useSave(), timer = useRef(0), inside = useRef<HTMLDivElement>(null);
   const p = homes.find((h) => h.id === at);
   const knock = (id: string) => {
     clearTimeout(timer.current); setAt(id); setState("knock"); [0, 170, 340].forEach((t) => setTimeout(() => sound.play("thud"), t));

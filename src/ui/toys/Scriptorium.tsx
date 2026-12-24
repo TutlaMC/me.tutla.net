@@ -48,7 +48,7 @@ export default function Scriptorium({ stats, onProject }: ToyProps) {
         </div>
       </div>
       <p className="quiet">The scribe knows: send, walk left or right, bow, jump, spin, wait, loop, if and else, and summon ({SUMMONS.join(", ")}). This is a toy. The real language runs Discord bots and lives at <a href="https://tusk.tutla.net" target="_blank" rel="noopener noreferrer">tusk.tutla.net</a>.</p>
-      <Shelf title="Languages kept here" items={inRegion("scriptorium")} stats={stats} onProject={onProject} />
+      <Shelf title="In this quarter" items={inRegion("tusan")} stats={stats} onProject={onProject} />
     </>
   );
 }

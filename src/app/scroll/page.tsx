@@ -1,38 +1,94 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ACCOLADES, CONTACT, COURSES, CRAFTS, EMAIL, MUNS, PROJECTS, REGIONS, SERVICE, SKILL_ROLL, TIMELINE, type Project } from "@/data/realm";
+import type { ReactNode } from "react";
+import ART from "@/data/art.json";
+import { ACCOLADES, CONTACT, COURSES, CRAFTS, EMAIL, INTRO, MUNS, NUMBERS, PROJECTS, REGIONS, SERVICE, SKILL_ROLL, TIMELINE, type Project, type Stats } from "@/data/realm";
 import { getStats } from "@/lib/stats";
+import { Directory } from "./Directory";
 import "./scroll.css";
 
-export const metadata: Metadata = { title: "The scroll", description: "The whole portfolio of TutlaMC on one page: Minecraft mods, programming languages, Discord tools, websites, accolades and contact.", alternates: { canonical: "/scroll" } };
-const ORDER = ["scriptorium", "tourney", "city", "forge", "outlands"] as const;
-const LABEL = { scriptorium: "Languages", tourney: "Minecraft mods and plugins", city: "Websites on tutla.net", forge: "Tools and systems", outlands: "Personal repositories" };
+export const metadata: Metadata = { title: "The scroll", description: "TutlaMC on one page: skills, awards, Model UN, the best projects, staff experience, courses and contact. Founder of Tutla Studios.", alternates: { canonical: "/scroll" } };
+
+const art = ART as unknown as Record<string, { w: number; h: number }>;
+function Pic({ name, className, eager }: { name: string; className?: string; eager?: boolean }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={`/art/ui/${name}.webp`} alt="" width={art[name].w} height={art[name].h} className={className} loading={eager ? "eager" : "lazy"} decoding="async" />;
+}
+/** A heading whose first letter is a real painted initial. Screen readers get the plain word. */
+function Illuminated({ word, initial, children }: { word: string; initial: string; children?: ReactNode }) {
+  return <header className="opening"><h2><span className="sr">{word}</span><span aria-hidden className="lettered"><Pic name={initial} /><span>{word.slice(1)}</span></span></h2>{children && <p>{children}</p>}</header>;
+}
+const times = (n: number) => (n === 1 ? "once" : n === 2 ? "twice" : `${n} times`);
+const facts = (p: Project, s: Stats) => [p.kind, p.modrinth && s.modrinth[p.modrinth] ? `${s.modrinth[p.modrinth].toLocaleString("en-GB")} downloads` : "", p.tech.join(", ")].filter(Boolean).join(" · ");
+function To({ p, btn }: { p: Project; btn?: boolean }) {
+  const l = ([[p.modrinth ? "Modrinth" : "Visit", p.url], ["Source", p.repo], ["Wiki", p.wiki]] as const).filter((q) => q[1]);
+  return l.length ? <p className={btn ? "links" : "to"}>{l.map(([n, u], i) => <a key={n} href={u} className={btn ? `btn${i ? " ghost" : ""}` : undefined}>{n}<span className="sr"> for {p.name}</span></a>)}</p> : null;
+}
+/** Won against other people, so it goes in front. The rest of the list follows. */
+const WON = ["coding", "iimun", "olympiad", "typing"];
+
+const BEST = ["manhunt", "tusk", "riddance", "medieval", "tuskcord"];
 
 export default async function Scroll() {
-  const stats = await getStats();
-  const links = (p: Project) => ([[p.modrinth ? "Modrinth" : "Visit", p.url], ["Source", p.repo], ["Wiki", p.wiki]] as const).filter((l) => l[1]);
+  const stats = await getStats(), won = WON.map((id) => ACCOLADES.find((a) => a.id === id)!), rest = ACCOLADES.filter((a) => !WON.includes(a.id));
+  const best = BEST.map((id) => PROJECTS.find((p) => p.id === id)!), wards = REGIONS.filter((r) => r.city);
   return (
     <main className="scroll">
-      <header>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/art/ui/keep.webp" alt="" width={200} height={200} />
-        <div><h1>TutlaMC</h1><p className="lead">Founder, owner and lead developer of Tutla Studios. I make software for Minecraft, Linux, Discord and the web, and most of it is free.</p>
-          <p className="links"><Link className="btn" href="/">Ride the map instead</Link><a className="btn ghost" href="https://github.com/TutlaMC">GitHub</a><a className="btn ghost" href={`mailto:${EMAIL}`}>Email</a></p></div>
+      <div className="vine left" aria-hidden /><div className="vine right" aria-hidden />
+      <header className="hero">
+        <div className="frame"><div className="hero-in">
+          <Pic name="p_keeper" className="portrait" eager />
+          <div className="who"><p className="over">Founder and lead developer, Tutla Studios</p><h1>TutlaMC</h1><p className="lead">{INTRO.who}</p>
+            <p className="links"><a className="btn big" href={`mailto:${EMAIL}`}>Write to me</a><Link className="btn big ghost" href="/">Ride through the city</Link></p></div>
+        </div>
+        <dl className="numbers">{NUMBERS.map((q) => <div key={q.label}><dt>{q.label}</dt><dd>{q.value(stats)}</dd></div>)}</dl></div>
+        <div className="skyline" aria-hidden>{["c_blue2", "cat1", "c_green2", "cathedral", "c_red1", "tower1", "city", "c_gold1", "house7", "c_tall1", "playhouse", "c_red3", "bluehall", "c_rose1", "tower3", "her1"].map((n) => <Pic key={n} name={n} eager />)}</div>
       </header>
-      <nav aria-label="Sections">{ORDER.map((r) => <a key={r} href={`#${r}`}>{LABEL[r]}</a>)}<a href="#accolades">Accolades</a><a href="#mun">Model UN</a><a href="#skills">Skills</a><a href="#service">Service</a><a href="#story">Story</a><a href="#contact">Contact</a></nav>
-      {ORDER.map((r) => {
-        const place = REGIONS.find((q) => q.id === r)!;
-        return <section key={r} id={r}><h2>{LABEL[r]}</h2><p className="where">On the map: {place.name}</p><ul className="works">{PROJECTS.filter((p) => p.region === r).map((p) => (
-          <li key={p.id}><h3>{p.name}{p.status && <small> {{ ruin: "offline", fork: "fork", retired: "retired" }[p.status]}</small>}</h3><p>{p.desc}</p><p className="meta">{[p.kind, p.modrinth && stats.modrinth[p.modrinth] ? `${stats.modrinth[p.modrinth].toLocaleString("en-GB")} downloads` : "", p.tech.join(", ")].filter(Boolean).join(" · ")}</p>{links(p).length > 0 && <p className="to">{links(p).map(([n, u]) => <a key={n} href={u}>{n}<span className="sr"> for {p.name}</span></a>)}</p>}</li>))}</ul></section>;
-      })}
-      <section id="accolades"><h2>Accolades</h2><ul className="works">{ACCOLADES.map((a) => <li key={a.id}><h3>{a.title}</h3><p className="value">{a.value(stats)}</p><p>{a.desc}</p>{a.source && <p className="meta">Source: {a.url ? <a href={a.url}>{a.source}</a> : a.source}</p>}</li>)}</ul></section>
-      <section id="mun"><h2>Model UN</h2><ul className="works plain">{[...MUNS].sort((a, b) => b.year - a.year).map((m) => <li key={`${m.conference}${m.year}${m.committee}`}><h3>{m.conference} {m.year}</h3>{m.award && <p className="value">{m.award}</p>}<p>{[m.committee, m.portfolio, m.role].filter(Boolean).join(", ")}</p>{m.note && <p>{m.note}</p>}{m.url && <p className="to"><a href={m.url}>Read more</a></p>}</li>)}</ul></section>
-      <section id="skills"><h2>Skills</h2><p className="lead">{CRAFTS.map((c) => c.name).join(". ")}.</p><dl className="skills">{SKILL_ROLL.map((g) => <div key={g.group}><dt>{g.group}</dt><dd>{g.items.join(", ")}</dd></div>)}</dl></section>
-      <section id="courses"><h2>Courses</h2><ul className="works">{COURSES.map((c) => <li key={c.name}><h3>{c.name}</h3><p>{c.desc}</p><p className="meta">{c.by} · {c.tools.join(", ")}</p></li>)}</ul></section>
-      <section id="service"><h2>Staff experience</h2><ul className="works">{SERVICE.map((v) => <li key={v.name}><h3>{v.name}{v.now && <small> current</small>}</h3><p><b>{v.role}.</b> {v.desc}</p><p className="meta">{[v.time, v.members && `~${v.members.toLocaleString("en-GB")} members`, v.promoted && `promoted ${v.promoted === 1 ? "once" : v.promoted === 2 ? "twice" : `${v.promoted} times`}`].filter(Boolean).join(" · ")}</p></li>)}</ul></section>
-      <section id="story"><h2>The story so far</h2><ol className="story">{TIMELINE.map((t) => <li key={t.title}><b>{t.year}</b><div><h3>{t.title}</h3><p>{t.desc}</p></div></li>)}</ol></section>
-      <section id="contact"><h2>Contact</h2><ul className="contact">{CONTACT.map((c) => <li key={c.name}><a href={c.url}>{c.name}</a> <span>{c.note}</span></li>)}</ul></section>
-      <footer><p>Download counts come from Modrinth{stats.live ? " and refresh hourly" : ", saved on 24 December 2026"}. Art is from medieval manuscripts, see the <Link href="/credits">credits</Link>.</p></footer>
+      <nav aria-label="Sections"><a href="#skills">Skills</a><a href="#accolades">Accolades</a><a href="#work">Best work</a><a href="#service">Experience</a><a href="#courses">Courses</a><a href="#projects">All projects</a><a href="#story">Story</a><a href="#contact">Contact</a></nav>
+
+      <section id="skills" className="leaf-skills"><div className="wrap">
+        <Illuminated word="Skills" initial="i_s">{INTRO.what}</Illuminated>
+        <ul className="roundels">{CRAFTS.map((c) => <li key={c.name}><span className="roundel"><Pic name={c.art} /></span><h3>{c.name}</h3><p>{c.note}</p></li>)}</ul>
+        <dl className="roll">{SKILL_ROLL.map((g) => <div key={g.group}><dt>{g.group}</dt><dd><ul>{g.items.map((s) => <li key={s}>{s}</li>)}</ul></dd></div>)}</dl>
+      </div></section>
+
+      <section id="accolades" className="leaf-accolades"><div className="wrap">
+        <Illuminated word="Accolades" initial="i_a" />
+        <ul className="banners">{won.map((a) => <li key={a.id}><Pic name={a.art} /><p className="value">{a.value(stats)}</p><p>{a.desc}</p></li>)}</ul>
+        <ul className="medals">{rest.map((a) => <li key={a.id}><Pic name={a.art} /><div><h3>{a.value(stats)}</h3><p>{a.desc}</p>{a.source && <p className="meta">Source: {a.url ? <a href={a.url}>{a.source}</a> : a.source}</p>}</div></li>)}</ul>
+        <div className="mun" id="mun"><h3>Model United Nations</h3><ul>{[...MUNS].sort((a, b) => b.year - a.year).map((m) => <li key={`${m.conference}${m.year}${m.committee}`}><span className="placard">{m.short ?? m.committee}</span><div><b>{m.conference} {m.year}</b>{m.award && <span className="value">{m.award}</span>}<p>{[m.committee, m.portfolio, m.role].filter(Boolean).join(", ")}</p>{m.note && <p>{m.note}</p>}{m.url && <a href={m.url}>Read more</a>}</div></li>)}</ul></div>
+      </div></section>
+
+      <section id="work" className="leaf-work"><div className="wrap">
+        <Illuminated word="Finest work" initial="i_f" />
+        {best.map((p, i) => <article key={p.id} className={i % 2 ? "spread flip" : "spread"}><div className={`plate f${i % 4}`}><Pic name={p.art} /></div><div><h3>{p.name}</h3><p className="claim">{p.featured}</p><p>{p.desc}</p><p className="meta">{facts(p, stats)}</p><To p={p} btn /></div></article>)}
+      </div></section>
+
+      <section id="service" className="leaf-service"><div className="wrap">
+        <Illuminated word="Experience" initial="i_e">Communities I have helped to run, as staff or as a developer.</Illuminated>
+        <ul className="ledger">{SERVICE.map((v, i) => <li key={v.name}><Pic name={`s${(i % 8) + 1}`} /><div><h3>{v.name}{v.now && <em>current</em>}</h3><p><b>{v.role}.</b> {v.desc}</p></div><p className="meta">{[v.time, v.members && `~${v.members.toLocaleString("en-GB")} members`, v.promoted && `promoted ${times(v.promoted)}`].filter(Boolean).map((q) => <span key={q as string}>{q}</span>)}</p></li>)}</ul>
+      </div></section>
+
+      <section id="courses" className="leaf-courses"><div className="wrap">
+        <Illuminated word="Learning" initial="i_l" />
+        <div className="pages">{COURSES.map((c) => <article key={c.name}><Pic name={c.art} /><h3>{c.name}</h3><p className="meta">Taught by {c.by}</p><p>{c.desc}</p><p className="meta">{c.tools.join(", ")}</p></article>)}</div>
+      </div></section>
+
+      <section id="projects" className="leaf-projects"><div className="wrap">
+        <Illuminated word="Directory of works" initial="i_d">Every project, by the quarter of the city it stands in.</Illuminated>
+        <Directory groups={wards.map((r) => { const mine = PROJECTS.filter((p) => p.region === r.id || p.also === r.id); return { id: r.id, name: r.kind, count: mine.length, body: <><header><Pic name={r.art} /><h3>{r.name}</h3></header><ul>{mine.map((p) => <li key={p.id} className={p.region === r.id ? undefined : "guest"}><h4>{p.name}{p.status && <small>{{ ruin: "offline", fork: "fork", retired: "retired" }[p.status]}</small>}</h4><p>{p.desc}</p><p className="meta">{facts(p, stats)}</p><To p={p} /></li>)}</ul></> }; })} />
+      </div></section>
+
+      <section id="story" className="leaf-story"><div className="wrap">
+        <Illuminated word="The story so far" initial="i_t" />
+        <ol className="frieze">{TIMELINE.map((t) => <li key={t.title}><p className="year">{t.year}</p><Pic name={t.art} /><h3>{t.title}</h3><p>{t.desc}</p></li>)}</ol>
+      </div></section>
+
+      <section id="contact" className="leaf-contact"><div className="wrap">
+        <Illuminated word="Post a letter" initial="i_p" />
+        <ul>{CONTACT.map((c) => <li key={c.name}><a href={c.url}><Pic name="bird" /><span><b>{c.name}</b><small>{c.note}</small></span></a></li>)}</ul>
+        <footer><Pic name="o_flourish" /><p>Download counts come from Modrinth{stats.live ? " and refresh hourly" : ", saved on 24 December 2026"}. The art is from medieval manuscripts, see the <Link href="/credits">credits</Link>.</p></footer>
+      </div></section>
     </main>
   );
 }

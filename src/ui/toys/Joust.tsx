@@ -8,7 +8,7 @@ import type { ToyProps } from "../Realm";
 
 const NAMES = ["miss", "a glancing blow", "a clean hit", "a shattered lance"];
 export default function Joust({ stats }: ToyProps) {
-  const knights = inRegion("tourney").filter((p) => p.tilt), [me, setMe] = useState<Project>(knights[0]), [foe, setFoe] = useState<Project>(knights[2]), [phase, setPhase] = useState<"camp" | "ready" | "charge" | "clash" | "over">("camp"), [score, setScore] = useState([0, 0]), [pass, setPass] = useState(1), [note, setNote] = useState("");
+  const knights = inRegion("modrinth").filter((p) => p.tilt), [me, setMe] = useState<Project>(knights[0]), [foe, setFoe] = useState<Project>(knights.find((k) => k.wing === "mod")!), [phase, setPhase] = useState<"camp" | "ready" | "charge" | "clash" | "over">("camp"), [score, setScore] = useState([0, 0]), [pass, setPass] = useState(1), [note, setNote] = useState("");
   const arena = useRef<HTMLDivElement>(null), aim = useRef(0.5), locked = useRef<number | null>(null), raf = useRef(0), auto = useRef(0); useEffect(() => () => { cancelAnimationFrame(raf.current); clearTimeout(auto.current); }, []);
 
   const charge = useCallback(() => {
@@ -48,8 +48,8 @@ export default function Joust({ stats }: ToyProps) {
       <div className="links center">
         {phase === "charge" ? <button className="btn big" onPointerDown={strike} onClick={strike}>Strike<kbd style={{ width: "auto", margin: "0 0 0 .6rem" }}>Space</kbd></button> : phase === "clash" ? <button className="btn big" onClick={next}>{pass < 3 ? "Next pass" : "Hear the verdict"}</button> : phase === "ready" ? <button className="btn big" disabled>Ready…</button> : <button className="btn big" onClick={begin}>{phase === "over" ? "Ride again" : "Sound the horn"}</button>}
       </div>
-      <div className="roster" aria-label="Pavilions">{knights.map((k) => <div key={k.id} className={`${me.id === k.id ? "mine" : ""} ${foe.id === k.id ? "theirs" : ""}`}><Colours p={k} /><div><b>{k.name}</b><small>&ldquo;{k.tilt!.motto}&rdquo; Nerve {k.tilt!.nerve}</small></div>
-        <button className="btn small ghost" disabled={phase !== "camp" && phase !== "over"} aria-pressed={me.id === k.id} onClick={() => { if (foe.id === k.id) setFoe(me); setMe(k); sound.play("click"); }}>Ride as</button><button className="btn small ghost" disabled={phase !== "camp" && phase !== "over"} aria-pressed={foe.id === k.id} onClick={() => { if (me.id === k.id) setMe(foe); setFoe(k); sound.play("click"); }}>Face</button></div>)}</div>
+      {(["plugin", "mod"] as const).map((w) => <section className={`rowside ${w}`} key={w}><h3>{w === "plugin" ? "Plugins Row" : "Mods Row"}</h3><p className="quiet">{w === "plugin" ? "Installed on a server. Players need nothing." : "Installed in your own game."}</p><div className="roster">{knights.filter((k) => k.wing === w).map((k) => <div key={k.id} className={`${me.id === k.id ? "mine" : ""} ${foe.id === k.id ? "theirs" : ""}`}><Colours p={k} /><div><b>{k.name}</b><small>&ldquo;{k.tilt!.motto}&rdquo; Nerve {k.tilt!.nerve}</small></div>
+        <button className="btn small ghost" disabled={phase !== "camp" && phase !== "over"} aria-pressed={me.id === k.id} onClick={() => { if (foe.id === k.id) setFoe(me); setMe(k); sound.play("click"); }}>Ride as</button><button className="btn small ghost" disabled={phase !== "camp" && phase !== "over"} aria-pressed={foe.id === k.id} onClick={() => { if (me.id === k.id) setMe(foe); setFoe(k); sound.play("click"); }}>Face</button></div>)}</div></section>)}
       <section className="duo"><div><ProjectBody p={me} stats={stats} /></div><div><ProjectBody p={foe} stats={stats} /></div></section>
     </>
   );

@@ -2,24 +2,27 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { MARGINALIA, PROJECTS, REGIONS, type RegionId, type Stats } from "@/data/realm";
+import { MARKS, markOf } from "@/data/landmarks";
+import { MARGINALIA, PROJECTS, QUESTS, REGIONS, type RegionId, type Stats } from "@/data/realm";
 import type { Engine, Place, Weather } from "@/game/engine";
 import { sound } from "@/game/audio";
 import { collect, earn, finish, getSave, toast, update, useSave, useToasts } from "@/game/save";
 import { Cut, Dialog, ProjectBody } from "./bits";
+import { MarkBody } from "./Mark";
 import { Shield, drawBanner } from "./arms";
 import type { Tab } from "./Menu";
 
 const wait = () => <p className="quiet" role="status">Unlocking the door…</p>;
 const Menu = dynamic(() => import("./Menu"), { loading: wait });
 const TOYS = {
-  keep: dynamic(() => import("./toys/Keep"), { loading: wait }), scriptorium: dynamic(() => import("./toys/Scriptorium"), { loading: wait }), tourney: dynamic(() => import("./toys/Joust"), { loading: wait }),
-  city: dynamic(() => import("./toys/City"), { loading: wait }), forge: dynamic(() => import("./toys/Forge"), { loading: wait }), outlands: dynamic(() => import("./toys/Outlands"), { loading: wait }),
+  guild: dynamic(() => import("./toys/Guild"), { loading: wait }), square: dynamic(() => import("./toys/Square"), { loading: wait }), tusan: dynamic(() => import("./toys/Scriptorium"), { loading: wait }),
+  discord: dynamic(() => import("./toys/Relay"), { loading: wait }), modrinth: dynamic(() => import("./toys/Joust"), { loading: wait }), games: dynamic(() => import("./toys/Case"), { loading: wait }),
+  workshops: dynamic(() => import("./toys/Workshops"), { loading: wait }), oldtown: dynamic(() => import("./toys/OldTown"), { loading: wait }), keep: dynamic(() => import("./toys/Keep"), { loading: wait }),
   hall: dynamic(() => import("./toys/Hall"), { loading: wait }), tavern: dynamic(() => import("./toys/Tavern"), { loading: wait }), ravens: dynamic(() => import("./toys/Ravens"), { loading: wait }),
 } satisfies Record<RegionId, unknown>;
-export interface ToyProps { stats: Stats; onProject: (id: string) => void }
+export interface ToyProps { stats: Stats; view?: string; onProject: (id: string) => void; onTravel: (id: string) => void; onLight: (ids: string[]) => void }
 
-type Open = { t: "region"; id: RegionId } | { t: "project"; id: string } | { t: "margin"; id: string } | { t: "menu"; tab: Tab } | { t: "ending" } | null;
+type Open = { t: "region"; id: RegionId; view?: string } | { t: "mark"; id: string } | { t: "project"; id: string } | { t: "margin"; id: string } | { t: "menu"; tab: Tab } | { t: "ending" } | null;
 const ENCOUNTERS = [
   ["A pedlar shares the road", "They sell you a joke about regular expressions. Now you have two problems, and four groschen.", 4],
   ["Toll bridge", "A guard asks for three groschen and a strong password. You had only the groschen.", -3],
@@ -41,6 +44,7 @@ export default function Realm({ stats }: { stats: Stats }) {
     sound.play("page");
     if (p.type === "region") setOpen({ t: "region", id: p.id as RegionId });
     else if (p.type === "project") setOpen({ t: "project", id: p.id });
+    else if (p.type === "mark") { const m = markOf(p.id)!; setOpen(m.of === "house" ? { t: "region", id: m.opens!.region, view: m.opens!.view } : { t: "mark", id: p.id }); }
     else if (p.type === "margin") { if (!getSave().margins.includes(p.id)) { earn(5); sound.play("magic"); } eng.current?.foundMargins.add(p.id); collect("margins", p.id); setOpen({ t: "margin", id: p.id }); }
     else { update((s) => ({ pins: s.pins.filter((q) => q.id !== p.id) })); }
   }, []);
@@ -65,7 +69,7 @@ export default function Realm({ stats }: { stats: Stats }) {
         }, { trail: s.trail, seen: s.seen, margins: s.margins, pos: s.pos, calm: matchMedia("(prefers-reduced-motion: reduce)").matches });
       } catch (e) { console.warn("WebGL is not available", e); setBroken(true); return; }
       eng.current = made; if (process.env.NODE_ENV === "development") (window as unknown as { realm: Engine }).realm = made;
-      REGIONS.concat().forEach((r) => made!.setLabel(r.id, document.getElementById(`l-${r.id}`))); PROJECTS.forEach((p) => made!.setLabel(p.id, document.getElementById(`l-${p.id}`)));
+      REGIONS.concat().forEach((r) => made!.setLabel(r.id, document.getElementById(`l-${r.id}`))); [...PROJECTS, ...MARKS].forEach((p) => made!.setLabel(p.id, document.getElementById(`l-${p.id}`)));
       made.pins = s.pins; made.setArms(drawBanner(s.arms));
       made.onLoad.then(() => { if (!dead) setReady(true); }).catch(() => setBroken(true));
       // The compass strip and map state follow the camera without re-rendering.
@@ -76,18 +80,18 @@ export default function Realm({ stats }: { stats: Stats }) {
     return () => { dead = true; cancelAnimationFrame(raf); clearInterval(keep); made?.destroy(); eng.current = null; };
   }, [enter]);
 
-  useEffect(() => { const e = eng.current; if (e) e.paused = !!open && open.t !== "project"; }, [open, ready]);
+  useEffect(() => { const e = eng.current; if (e) e.paused = !!open && open.t !== "project" && open.t !== "mark"; }, [open, ready]);
   useEffect(() => { eng.current?.setArms(drawBanner(save.arms)); }, [save.arms, ready]);
   useEffect(() => { const e = eng.current; if (!e) return; e.pins = save.pins; save.pins.forEach((p) => e.setLabel(p.id, document.getElementById(`l-${p.id}`))); }, [save.pins, ready]);
   useEffect(() => { if (eng.current) eng.current.weather = weather; sound.weather(weather, hour); }, [weather, hour, ready]);
-  useEffect(() => { if (begun && save.quests.length >= 10 && !save.ending && !open) { update({ ending: true }); setTimeout(() => setOpen({ t: "ending" }), 1200); } }, [save.quests, save.ending, open, begun]);
+  useEffect(() => { if (begun && save.quests.length >= QUESTS.length && !save.ending && !open) { update({ ending: true }); setTimeout(() => setOpen({ t: "ending" }), 1200); } }, [save.quests, save.ending, open, begun]);
 
   // The weather turns by itself until somebody takes charge of it.
   const ownWeather = useRef(true);
   useEffect(() => { if (!begun) return; const t = window.setInterval(() => { if (ownWeather.current && !openRef.current && !document.hidden) setWeather((["clear", "clear", "clear", "rain", "fog", "snow"] as const)[(Math.random() * 6) | 0]); }, 75000); return () => clearInterval(t); }, [begun]);
 
   const begin = () => {
-    setBegun(true); begunRef.current = true; const e = eng.current!; e.seen = new Set(getSave().seen); e.veil(); e.descend(0.34); sound.play("page");
+    setBegun(true); begunRef.current = true; const e = eng.current!; e.titled = false; e.seen = new Set(getSave().seen); e.veil(); e.descend(0.34); sound.play("page");
     if (!getSave().started) { update({ started: true }); setTimeout(() => toast("You have the reins", matchMedia("(pointer:coarse)").matches ? "Tap the ground to ride there. Drag to look around, pinch to rise above the map." : "Click the ground to ride, or steer with WASD. Drag to look around, scroll to rise above the map.", "rider"), 2200); }
     setTimeout(() => canvas.current?.focus(), 50);
   };
@@ -99,6 +103,7 @@ export default function Realm({ stats }: { stats: Stats }) {
       else if (Math.random() < 0.3) { const [a, b, c] = ENCOUNTERS[(Math.random() * ENCOUNTERS.length) | 0]; setTimeout(() => { toast(a, b); earn(c); }, 1100); }
     }, 520);
   }, [enter]);
+  const light = (ids: string[]) => { const e = eng.current; if (!e) return; e.beacons = ids; setOpen(null); e.stop(); e.revealAll(); e.overview(); sound.play("discover"); toast(ids.length === 1 ? "One light in the city" : `${ids.length} lights in the city`, "Click one to ride there.", "sun"); };
   const skip = () => { if (riding) travel(riding.id, true); };
   const toggleSound = () => { const v = !audio; setAudio(v); sound.toggle(v); sound.weather(weather, hour); };
   const setTime = (h: number) => { if (eng.current) { eng.current.hour = h; setHour(h); } };
@@ -125,7 +130,7 @@ export default function Realm({ stats }: { stats: Stats }) {
   if (broken) return (
     <main className="fallback"><Cut name="keep" h={220} eager /><h1>The map will not unroll here</h1><p>This device could not start the 3D realm. The whole portfolio is also written out as a plain page.</p><Link className="btn" href="/scroll">Read the scroll</Link></main>
   );
-  const toy = open?.t === "region" ? REGIONS.find((r) => r.id === open.id)! : null, Toy = toy && TOYS[toy.id], proj = open?.t === "project" ? PROJECTS.find((p) => p.id === open.id)! : null, marg = open?.t === "margin" ? MARGINALIA.find((m) => m.id === open.id)! : null;
+  const toy = open?.t === "region" ? REGIONS.find((r) => r.id === open.id)! : null, Toy = toy && TOYS[toy.id], proj = open?.t === "project" ? PROJECTS.find((p) => p.id === open.id)! : null, mark = open?.t === "mark" ? markOf(open.id)! : null, marg = open?.t === "margin" ? MARGINALIA.find((m) => m.id === open.id)! : null;
   return (
     <main className={`realm${begun ? " begun" : ""}${ready ? " ready" : ""}`}>
       <h1 className="sr">TutlaMC, a portfolio you can ride through</h1>
@@ -134,6 +139,7 @@ export default function Realm({ stats }: { stats: Stats }) {
       <div className="labels" hidden={!begun}>
         {REGIONS.map((r) => label(r.id, r.name, r.kind, "region", r.id))}
         {PROJECTS.map((p) => label(p.id, p.name, p.kind, `project ${p.status ?? ""}`, p.region))}
+        {MARKS.map((m) => label(m.id, m.name, m.sub, "mark", m.opens?.region ?? "square"))}
         {save.pins.map((p) => <button key={p.id} id={`l-${p.id}`} data-on="0" className="label pin" onClick={() => update((s) => ({ pins: s.pins.filter((q) => q.id !== p.id) }))} aria-label="Remove this mark"><span>Your mark</span><small>Remove</small></button>)}
       </div>
 
@@ -141,7 +147,7 @@ export default function Realm({ stats }: { stats: Stats }) {
         <section className="title" aria-label="Title">
           <p className="over">Tutla Studios · founder and lead developer</p>
           <p className="name">TutlaMC</p>
-          <p className="lede">A portfolio in the shape of a country. Ride out and find the work.</p>
+          <p className="lede">A portfolio in the shape of a city. Ride in and see the work.</p>
           <div className="links"><button className="btn big" onClick={begin} disabled={!ready}>{ready ? (save.started ? "Ride on" : "Ride in") : "Drawing the map…"}</button><Link className="btn big ghost" href="/scroll">Read the scroll</Link></div>
           <p className="quiet">In a hurry? The scroll has everything on one page.</p>
         </section>
@@ -158,25 +164,26 @@ export default function Realm({ stats }: { stats: Stats }) {
           <button onClick={toggleSound} aria-pressed={audio}><kbd>♪</kbd>{audio ? "Sound on" : "Sound off"}</button>
           <Link href="/scroll"><kbd>§</kbd>Scroll</Link>
         </nav>
-        {isMap && <div className="legend" role="group" aria-label="Show on map">{REGIONS.slice(0, 6).map((r) => <button key={r.id} aria-pressed={filter === r.id} onClick={() => setFilter(filter === r.id ? null : r.id)}><Cut name={r.art} h={24} />{r.kind}</button>)}</div>}
+        {isMap && <div className="legend" role="group" aria-label="Show on map">{REGIONS.filter((r) => r.city || r.id === "guild").map((r) => <button key={r.id} aria-pressed={filter === r.id} onClick={() => setFilter(filter === r.id ? null : r.id)}><Cut name={r.art} h={24} />{r.kind}</button>)}</div>}
         <div className="zoom"><button onClick={() => eng.current?.zoomBy(-0.14)} aria-label="Closer">+</button><button onClick={() => eng.current?.zoomBy(0.14)} aria-label="Higher">−</button></div>
         <div className="prompt" aria-live="polite">
           {riding && riding.type !== "pin" ? <><span>Riding to <b>{riding.name}</b></span><button className="btn small" onClick={skip}>Skip the ride</button></>
-            : near && !open ? <button className="btn" onClick={() => enter(near)}><kbd>E</kbd>{near.type === "region" ? `Enter ${near.name}` : near.type === "margin" ? "Look closer" : `Look at ${near.name}`}</button> : null}
+            : near && !open ? <button className="btn" onClick={() => enter(near)}><kbd>E</kbd>{near.type === "region" ? `Enter ${near.name}` : near.type === "margin" ? "Look closer" : near.type === "mark" ? near.name : `Look at ${near.name}`}</button> : null}
         </div>
         {banner && <div className="found" key={banner.k} onAnimationEnd={(e) => { if (e.target === e.currentTarget) setBanner(null); }}><small>{banner.kind}</small><strong>{banner.name}</strong></div>}
       </>}
       {ink > 0 && <div className="ink" key={ink} aria-hidden onAnimationEnd={() => setInk(0)} />}
       <div className="toasts" role="status">{toasts.map((t) => <div key={t.id} className="toast">{t.art && <Cut name={t.art} h={44} />}<div><b>{t.title}</b>{t.text && <p>{t.text}</p>}</div></div>)}</div>
 
-      {toy && Toy && <Dialog label={toy.name} onClose={close} className={`wide r-${toy.id}`}>
+      {toy && Toy && <Dialog key={`${toy.id}${open?.t === "region" ? open.view ?? "" : ""}`} label={toy.name} onClose={close} className={`wide r-${toy.id}`}>
         <header className="place-head"><Cut name={toy.art} h={92} eager /><div><p className="kind">{toy.kind}</p><h2>{toy.name}</h2><p>{toy.blurb}</p></div></header>
-        <Toy stats={stats} onProject={(id) => setOpen({ t: "project", id })} />
+        <Toy stats={stats} view={open?.t === "region" ? open.view : undefined} onProject={(id) => setOpen({ t: "project", id })} onTravel={(id) => travel(id, true)} onLight={light} />
       </Dialog>}
       {proj && <Dialog label={proj.name} onClose={close} className="card"><Cut name={proj.art} h={150} className={`card-art ${proj.status ?? ""}`} eager /><ProjectBody p={proj} stats={stats} /></Dialog>}
+      {mark && <Dialog label={mark.name} onClose={close} className="card"><MarkBody m={mark} stats={stats} onOpen={(o) => setOpen({ t: "region", id: o.region, view: o.view })} /></Dialog>}
       {marg && <Dialog label={marg.name} onClose={close} className="card"><Cut name={marg.art} h={190} className="card-art bob" eager /><p className="kind">Marginalia, {save.margins.length} of {MARGINALIA.length}</p><h3>{marg.name}</h3><p>{marg.note}</p></Dialog>}
       {open?.t === "menu" && <Dialog label="Menu" onClose={close} className="wide menu"><Menu tab={open.tab} setTab={(tab) => setOpen({ t: "menu", tab })} stats={stats} onProject={(id) => setOpen({ t: "project", id })} onTravel={(id) => travel(id)} onRide={(id) => { setOpen(null); eng.current?.rideTo(id); }} explored={() => eng.current?.explored() ?? 0} hour={hour} setHour={setTime} weather={weather} setWeather={(w) => { ownWeather.current = false; setWeather(w); }} revealAll={() => { eng.current?.revealAll(); toast("The map is whole", "All its ink at once."); }} onEnding={() => setOpen({ t: "ending" })} /></Dialog>}
-      {open?.t === "ending" && <Dialog label="The last page" onClose={() => { close(); eng.current?.celebrate(); sound.play("win"); }} className="card ending"><Cut name="dragon" h={170} className="card-art bob" eager /><p className="kind">The last page</p><h3>Here be the maker</h3><p>You rode every road, beat the innkeeper and spoke to the snail. There is nothing left to unlock, so here is the truth of it: every place on this map is something that was built, broken, and mostly fixed again.</p><p>If you would like to build something together, the ravens are fed and waiting.</p><div className="links"><button className="btn" onClick={() => travel("ravens", true)}>To the Raven Post</button><button className="btn ghost" onClick={() => { close(); eng.current?.celebrate(); sound.play("cheer"); }}>Release the dragons</button></div></Dialog>}
+      {open?.t === "ending" && <Dialog label="The last page" onClose={() => { close(); eng.current?.celebrate(); sound.play("win"); }} className="card ending"><Cut name="dragon" h={170} className="card-art bob" eager /><p className="kind">The last page</p><h3>Here be the maker</h3><p>You rode every road, beat the innkeeper and spoke to the snail. There is nothing left to unlock, so here is the truth of it: every house on this map is something that was built, broken, and mostly fixed again.</p><p>If you would like to build something together, the ravens are fed and waiting.</p><div className="links"><button className="btn" onClick={() => travel("ravens", true)}>To the Raven Post</button><button className="btn ghost" onClick={() => { close(); eng.current?.celebrate(); sound.play("cheer"); }}>Release the dragons</button></div></Dialog>}
     </main>
   );
 }

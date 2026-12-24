@@ -6,6 +6,9 @@ float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2
 float fb(vec2 p){ return vn(p)*.55+vn(p*2.1+7.)*.28+vn(p*4.3+3.)*.17; }
 `;
 
+/** Whatever stands between the camera and the rider turns to loose stipple. uPeep: screen x, y, depth, radius. */
+const PEEP = /* glsl */ `if(vD<uPeep.z-1.6){ float q=length(gl_FragCoord.xy-uPeep.xy)/uPeep.w; vec2 g=mod(floor(gl_FragCoord.xy/2.),2.); if(q<1.&&(g.x+g.y*2.+.5)/4.>.18+smoothstep(.55,1.,q)) discard; }`;
+
 const LIGHT = /* glsl */ `
 uniform float uShow; uniform vec3 uTint; uniform float uNight; uniform vec4 uLights[16]; uniform vec3 uHaze; uniform float uHazeFar; uniform float uFlat;
 vec3 lit(vec3 c, vec3 wp, float dist){
@@ -21,13 +24,13 @@ void main(){ vRaw=raw; vW=position; vN=normal; vec4 mv=modelViewMatrix*vec4(posi
 
 export const terrainFrag = /* glsl */ `
 precision highp float;
-uniform sampler2D uMask, uFog; uniform float uTime, uSnow, uWet; uniform vec2 uWorld; uniform vec3 uCursor;
+uniform sampler2D uMask, uFog, uCity; uniform float uTime, uSnow, uWet; uniform vec2 uWorld; uniform vec3 uCursor; uniform vec2 uWashAt[7]; uniform vec3 uWash[7];
 varying float vRaw; varying vec3 vW; varying vec3 vN; varying float vD;
 ${COMMON}${LIGHT}
 float line(float v,float w){ float f=fwidth(v)+1e-5; return 1.-smoothstep(w*f,(w+1.)*f,abs(v)); }
 void main(){
   vec2 p=vW.xz, uv=p/uWorld+.5; uv.y=1.-uv.y;
-  vec3 m=texture2D(uMask,uv).rgb;
+  vec3 m=texture2D(uMask,uv).rgb, k=texture2D(uCity,uv).rgb;
   float grain=fb(p*.9), blot=fb(p*.07+3.);
   vec3 paper=mix(vec3(.90,.81,.60),vec3(.80,.68,.45),blot*.8+grain*.25);
   paper-=.05*h21(floor(p*26.));
@@ -42,6 +45,12 @@ void main(){
     float furrow=sin(p.x*3.1+p.y*(1.2+floor(vn(p*.12)*3.)));
     c=mix(c,mix(vec3(.86,.70,.32),vec3(.66,.58,.28),step(0.,furrow)*fine+.5*(1.-fine)),m.b*.6);
     c=mix(c,vec3(.62,.52,.43),hi*.75);
+    // Inside the walls: trodden earth, lawns, and cobbles wherever people walk.
+    c=mix(c,vec3(.77,.66,.47)*(.88+.22*grain),smoothstep(.3,.7,k.r)*.9);
+    c=mix(c,vec3(.50,.59,.31)*(.9+.2*step(0.,sin(p.x*2.1))*fine),smoothstep(.4,.6,k.b)*.85);
+    if(k.r>.3){ float a=1e9,b=1e9; vec3 w=vec3(0.); vec2 pj=p+(vec2(fb(p*.12),fb(p*.12+9.))-.5)*7.;
+      for(int i=0;i<7;i++){ float q=distance(pj,uWashAt[i]); if(q<a){ b=a; a=q; w=uWash[i]; } else if(q<b) b=q; }
+      float on=smoothstep(.3,.7,k.r); c=mix(c,w*(.8+.35*grain),on*mix(.13,.52,uFlat)); c=mix(c,ink,on*uFlat*.55*(1.-smoothstep(.0,.9,b-a))); }
     float slope=1.-vN.y, shade=clamp(dot(vN,normalize(vec3(-.6,.7,-.35))),0.,1.);
     c*=mix(.66,1.1,shade);
     // Hatching on steep ground, the way an engraver would do it.
@@ -52,6 +61,9 @@ void main(){
     float road=smoothstep(.32,.62,m.r), edge=smoothstep(.16,.36,m.r)*(1.-road);
     c=mix(c,ink,edge*.5);
     c=mix(c,mix(vec3(.87,.75,.52),vec3(.78,.64,.42),grain)*(1.-uWet*.25),road*(1.-uSnow*.45));
+    vec2 cb=p*vec2(1.5,2.1); cb.x+=.5*mod(floor(cb.y),2.); vec2 cf=fract(cb); float joint=1.-smoothstep(.0,.13,min(min(cf.x,1.-cf.x),min(cf.y,1.-cf.y)));
+    vec3 cobble=mix(vec3(.72,.67,.58),vec3(.58,.53,.46),h21(floor(cb)))*(1.-.38*joint*fine)*(1.-uWet*.25);
+    c=mix(c,cobble,max(road*smoothstep(.3,.7,k.r),smoothstep(.45,.6,k.g))*(1.-uSnow*.5)*.86);
     c=mix(c,vec3(.93,.86,.68),(1.-smoothstep(0.,.5,vRaw))*.7);
   } else {
     float d=-vRaw;
@@ -111,12 +123,13 @@ void main(){
 
 export const cutFrag = /* glsl */ `
 precision highp float;
-uniform sampler2D uA0,uA1,uArms; uniform float uShadow, uSnow; varying vec2 vUv; varying float vPage, vSeen, vD, vDim; varying vec3 vW;
+uniform sampler2D uA0,uA1,uArms; uniform float uShadow, uSnow; uniform vec4 uPeep; varying vec2 vUv; varying float vPage, vSeen, vD, vDim; varying vec3 vW;
 ${LIGHT}
 void main(){
   vec4 t=vPage<.5?texture2D(uA0,vUv):vPage<1.5?texture2D(uA1,vUv):texture2D(uArms,vUv);
   if(uShadow>.5){ if(t.a<.45) discard; gl_FragColor=vec4(.12,.07,.04,.30*(1.-uNight*.6)*vDim); return; }
   float a=smoothstep(.38,.62,t.a); if(a<.05) discard;
+  ${PEEP}
   vec3 c=t.rgb; 
   float g=dot(c,vec3(.3,.59,.11));
   c=mix(mix(vec3(.24,.15,.09),vec3(.80,.70,.50),smoothstep(.1,.85,g)),c,.18+.82*vSeen);
@@ -144,3 +157,21 @@ export const fallFrag = /* glsl */ `
 precision highp float; uniform float uSnowing; varying float vA;
 void main(){ vec2 p=gl_PointCoord-.5; float r=(1.-smoothstep(.015,.05,abs(p.x+p.y*.08)))*smoothstep(.5,.1,abs(p.y))*.42; float s=smoothstep(.5,.2,length(p))*.9;
   float a=mix(r,s,uSnowing)*vA; if(a<.01) discard; gl_FragColor=vec4(mix(vec3(.72,.80,.86),vec3(1.),uSnowing),a); }`;
+
+/** The city wall: solid, with crenels, drawn as stone blocks in ink. */
+export const wallVert = /* glsl */ `
+attribute vec2 aAt; uniform sampler2D uFog; uniform vec2 uWorld; uniform float uShow; varying vec2 vAt; varying vec3 vW, vN; varying float vD, vSeen;
+void main(){ vec2 fuv=position.xz/uWorld+.5; fuv.y=1.-fuv.y; vSeen=smoothstep(.40,.62,max(texture2D(uFog,fuv).r,uShow)); vAt=aAt; vN=normal; vW=position;
+  vec4 mv=viewMatrix*vec4(position,1.); vD=-mv.z; gl_Position=projectionMatrix*mv; }`;
+export const wallFrag = /* glsl */ `
+precision highp float; uniform float uSnow; uniform vec4 uPeep; varying vec2 vAt; varying vec3 vW, vN; varying float vD, vSeen;
+${COMMON}${LIGHT}
+void main(){
+  ${PEEP}
+  float fine=1.-smoothstep(55.,130.,vD); vec2 b=vAt*vec2(.95,1.7); b.x+=.5*mod(floor(b.y),2.); vec2 f=fract(b); float joint=1.-smoothstep(.0,.1,min(min(f.x,1.-f.x),min(f.y,1.-f.y)));
+  vec3 c=mix(vec3(.82,.75,.63),vec3(.68,.60,.49),h21(floor(b))*fine+.4*(1.-fine)); c*=.92+.16*vn(vW.xz*1.7+vW.y);
+  float top=step(.5,vN.y); c=mix(c,vec3(.19,.12,.07),joint*.55*fine*(1.-top)); c*=mix(.70+.26*clamp(dot(vN,normalize(vec3(-.5,.3,.8))),0.,1.),1.06,top);
+  c=mix(c,vec3(.95,.96,.98),uSnow*top*.85);
+  c=mix(mix(vec3(.24,.15,.09),vec3(.80,.70,.50),.62),c,.2+.8*vSeen);
+  gl_FragColor=vec4(lit(c,vW,vD),1.);
+}`;

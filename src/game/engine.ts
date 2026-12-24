@@ -1,14 +1,16 @@
 import * as THREE from "three";
 import ART from "@/data/art.json";
+import { MARKS } from "@/data/landmarks";
 import { MARGINALIA, PROJECTS, REGIONS, WORLD, type RegionId } from "@/data/realm";
-import { GH, GW, ROADS, buildTerrain, clamp, fieldAt, findPath, forestAt, groundAt, heightAt, heights, lerp, rng, smooth, walkable } from "./terrain";
-import { cutFrag, cutVert, fallFrag, fallVert, glowFrag, glowVert, terrainFrag, terrainVert } from "./shaders";
+import { FIELD, GATES, PLAZA, WALL, WASH, wallDistance } from "./city";
+import { GH, GW, ROADS, buildHouses, buildTerrain, clamp, fieldAt, findPath, forestAt, groundAt, heightAt, heights, type House, lerp, rng, smooth, walkable } from "./terrain";
+import { cutFrag, cutVert, fallFrag, fallVert, glowFrag, glowVert, terrainFrag, terrainVert, wallFrag, wallVert } from "./shaders";
 
 type Art = { face: number; w: number; h: number; p?: number; uv?: number[] };
 const art = ART as unknown as Record<string, Art>;
 
 export type Weather = "clear" | "rain" | "snow" | "fog";
-export type Place = { id: string; name: string; type: "region" | "project" | "margin" | "pin"; x: number; z: number; size: number; region?: RegionId };
+export type Place = { id: string; name: string; type: "region" | "project" | "mark" | "margin" | "pin"; x: number; z: number; size: number; region?: RegionId };
 
 export interface EngineEvents {
   near(place: Place | null): void;
@@ -60,16 +62,20 @@ interface Walker { art: string; h: number; hx: number; hz: number; r: number; x:
 export class Engine {
   places: Place[];
   labels = new Map<string, HTMLElement>();
-  rider = { x: 2, z: 5, vx: 0, vz: 0, flip: 1, lean: 0, hop: 0, moving: false };
-  cam = { x: 2, z: 5, zoom: 1, zoomTo: 1, yaw: 0, yawTo: 0, follow: true };
+  rider = { x: -101, z: 11, vx: 0, vz: 0, flip: 1, lean: 0, hop: 0, moving: false };
+  cam = { x: -101, z: 11, zoom: 1, zoomTo: 1, yaw: 0, yawTo: 0, follow: true };
   hour = 10; clock = true; weather: Weather = "clear"; windy = 0;
   paused = false; calm = false;
   pins: { id: string; x: number; z: number }[] = [];
   seen = new Set<string>(); foundMargins = new Set<string>();
   fps = 60;
+  /** While the title card covers the lower half of a tall screen, the map sits above it. */
+  titled = true; private raise = 0;
+  /** Projects lit up from the Guildhall anvil. */
+  beacons: string[] = []; private few: boolean;
 
   private r: THREE.WebGLRenderer; private scene = new THREE.Scene(); private camera = new THREE.PerspectiveCamera(38, 1, 1, 900);
-  private U: Record<string, THREE.IUniform>; private live = new Batch(420, true); private still = new Batch(2600, false);
+  private U: Record<string, THREE.IUniform>; private live = new Batch(420, true); private still = new Batch(3600, false);
   private walkers: Walker[] = []; private path: [number, number][] = []; private target: Place | null = null;
   private keys = new Set<string>(); private raf = 0; private last = 0; private t = 0; private dead = false;
   private fogCtx: CanvasRenderingContext2D; private fogTex: THREE.CanvasTexture; private trail: number[] = []; private lastReveal = [999, 999];
@@ -80,11 +86,12 @@ export class Engine {
   onLoad: Promise<void>;
 
   constructor(private canvas: HTMLCanvasElement, private ev: EngineEvents, opts: { trail?: number[]; seen?: string[]; margins?: string[]; calm?: boolean; pos?: [number, number] }) {
-    buildTerrain();
+    this.few = matchMedia("(pointer:coarse)").matches; buildTerrain(); const houses = buildHouses(this.few);
     this.calm = !!opts.calm;
     this.places = [
       ...REGIONS.map((q): Place => ({ id: q.id, name: q.name, type: "region", x: q.x, z: q.z, size: q.size, region: q.id })),
-      ...PROJECTS.map((q): Place => ({ id: q.id, name: q.name, type: "project", x: q.x, z: q.z, size: q.size ?? 5, region: q.region })),
+      ...PROJECTS.map((q): Place => ({ id: q.id, name: q.name, type: "project", x: q.x, z: q.z, size: q.size, region: q.region })),
+      ...MARKS.map((q): Place => ({ id: q.id, name: q.name, type: "mark", x: q.x, z: q.z, size: q.size, region: q.opens?.region })),
       ...MARGINALIA.map((q): Place => ({ id: q.id, name: q.name, type: "margin", x: q.x, z: q.z, size: 2.4 })),
     ];
     opts.seen?.forEach((s) => this.seen.add(s)); opts.margins?.forEach((s) => this.foundMargins.add(s));
@@ -102,25 +109,25 @@ export class Engine {
 
     const lights = Array.from({ length: 16 }, () => new THREE.Vector4(0, -99, 0, 0));
     REGIONS.forEach((q, i) => lights[i + 1].set(q.x, groundAt(q.x, q.z) + 1.5, q.z + 2, 1.25));
-    [["manhunt", 10], ["pvpplus", 11], ["riddance", 12], ["wiki", 13], ["assistant", 14], ["tusk", 15]].forEach(([id, i]) => { const p = PROJECTS.find((q) => q.id === id)!; lights[i as number].set(p.x, groundAt(p.x, p.z) + 1.2, p.z + 1.5, 0.9); });
+    [["manhunt", 13], ["home", 14], ["tuskcord", 15]].forEach(([id, i]) => { const p = PROJECTS.find((q) => q.id === id)!; lights[i as number].set(p.x, groundAt(p.x, p.z) + 1.2, p.z + 1.5, 0.9); });
     this.U = {
       uTime: { value: 0 }, uTint: { value: new THREE.Vector3(1, 1, 1) }, uNight: { value: 0 }, uLights: { value: lights }, uHaze: { value: new THREE.Vector3(0.8, 0.72, 0.55) }, uHazeFar: { value: 220 }, uFlat: { value: 1 }, uShow: { value: 1 },
-      uFog: { value: this.fogTex }, uMask: { value: this.mask() }, uWorld: { value: new THREE.Vector2(WORLD.w, WORLD.h) }, uSnow: { value: 0 }, uWet: { value: 0 }, uCursor: { value: new THREE.Vector3() },
+      uFog: { value: this.fogTex }, uMask: { value: this.mask() }, uCity: { value: this.paving() }, uWashAt: { value: WASH.map((w) => new THREE.Vector2(w[0], w[1])) }, uWash: { value: WASH.map((w) => new THREE.Vector3(w[2], w[3], w[4])) }, uPeep: { value: new THREE.Vector4(0, 0, -99, 1) }, uWorld: { value: new THREE.Vector2(WORLD.w, WORLD.h) }, uSnow: { value: 0 }, uWet: { value: 0 }, uCursor: { value: new THREE.Vector3() },
       uRight: { value: new THREE.Vector3(1, 0, 0) }, uUp: { value: new THREE.Vector3(0, 1, 0) }, uSunDir: { value: new THREE.Vector3(0.7, 0, -0.4) }, uWind: { value: 0.2 },
       uA0: { value: null }, uA1: { value: null }, uArms: { value: this.armsTex },
       uScale: { value: 800 }, uCentre: { value: new THREE.Vector3() }, uFall: { value: 0 }, uSnowing: { value: 0 }, uBox: { value: 60 },
     };
-    this.ground(); this.scatter(); this.populate();
-    this.route = this.buildRoute(); this.glows(); this.fallout();
-    if (opts.trail?.length) for (let i = 0; i < opts.trail.length; i += 2) this.reveal(opts.trail[i], opts.trail[i + 1], 20);
-    this.reveal(this.rider.x, this.rider.z, 26);
+    this.ground(); this.walls(); this.scatter(houses); this.populate();
+    this.route = this.buildRoute(); this.glows(houses); this.fallout();
+    if (opts.trail?.length) for (let i = 0; i < opts.trail.length; i += 2) this.reveal(opts.trail[i], opts.trail[i + 1], 24);
+    this.reveal(this.rider.x, this.rider.z, 34);
 
     const loader = new THREE.TextureLoader();
     this.onLoad = Promise.all([0, 1].map(async (i) => {
-      const t = await loader.loadAsync(`/art/atlas${i}.webp`);
+      const t = await loader.loadAsync(`/art/atlas${i}${this.few ? "s" : ""}.webp`);
       t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; this.U[`uA${i}`].value = t;
     })).then(() => undefined);
-    this.input(); this.resize();
+    this.input(); this.resize(); const measure = () => { for (const l of this.labels.values()) delete l.dataset.w; }; document.fonts.addEventListener("loadingdone", measure); this.off.push(() => document.fonts.removeEventListener("loadingdone", measure));
     const ro = new ResizeObserver(() => this.resize()); ro.observe(canvas); this.off.push(() => ro.disconnect());
     this.cam.zoom = this.cam.zoomTo = 1;
     this.raf = requestAnimationFrame(this.frame);
@@ -129,18 +136,48 @@ export class Engine {
   // --- Building --------------------------------------------------------------
 
   private mask() {
-    const s = 5, c = document.createElement("canvas"); c.width = WORLD.w * s; c.height = WORLD.h * s; const g = c.getContext("2d")!;
+    const s = this.few ? 3 : 5, c = document.createElement("canvas"); c.width = WORLD.w * s; c.height = WORLD.h * s; const g = c.getContext("2d")!;
     g.fillStyle = "#000"; g.fillRect(0, 0, c.width, c.height);
     // Woods and fields, sampled coarsely and blurred by the upscale.
     const lo = document.createElement("canvas"); lo.width = WORLD.w; lo.height = WORLD.h; const lg = lo.getContext("2d")!, im = lg.createImageData(lo.width, lo.height);
     for (let j = 0; j < lo.height; j++) for (let i = 0; i < lo.width; i++) { const k = (j * lo.width + i) * 4, x = i - WORLD.w / 2, z = j - WORLD.h / 2; im.data[k + 1] = forestAt(x, z) * 255; im.data[k + 2] = fieldAt(x, z) * 255; im.data[k + 3] = 255; }
     lg.putImageData(im, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(lo, 0, 0, c.width, c.height);
     g.globalCompositeOperation = "lighter"; g.lineCap = g.lineJoin = "round"; g.strokeStyle = "#f00";
-    ROADS.forEach((road, i) => {
-      const wide = i < 10 ? 1.5 : 0.9;
-      for (const [w, a] of [[wide * 1.7, 0.35], [wide, 0.45]] as const) { g.globalAlpha = a; g.lineWidth = w * s; g.beginPath(); road.forEach(([x, z], k) => { const px = (x + WORLD.w / 2) * s, py = (z + WORLD.h / 2) * s; if (k) g.lineTo(px, py); else g.moveTo(px, py); }); g.stroke(); }
+    ROADS.forEach(({ pts: road, w: wide }) => {
+      for (const [w, a] of [[wide * 1.35 + 0.6, 0.35], [wide, 0.45]] as const) { g.globalAlpha = a; g.lineWidth = w * s; g.beginPath(); road.forEach(([x, z], k) => { const px = (x + WORLD.w / 2) * s, py = (z + WORLD.h / 2) * s; if (k) g.lineTo(px, py); else g.moveTo(px, py); }); g.stroke(); }
     });
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; return t;
+  }
+
+  /** Red: inside the walls. Green: cobbled squares. Blue: grass. */
+  private paving() {
+    const s = 3, c = document.createElement("canvas"); c.width = WORLD.w * s; c.height = WORLD.h * s; const g = c.getContext("2d")!, X = (x: number) => (x + WORLD.w / 2) * s, Z = (z: number) => (z + WORLD.h / 2) * s;
+    g.fillStyle = "#000"; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = "lighter"; g.fillStyle = "#f00"; g.beginPath(); WALL.forEach(([x, z], i) => (i ? g.lineTo(X(x), Z(z)) : g.moveTo(X(x), Z(z)))); g.closePath(); g.fill();
+    const disc = (x: number, z: number, r: number, col: string) => { g.fillStyle = col; g.beginPath(); g.ellipse(X(x), Z(z), r * s, r * 0.8 * s, 0, 0, 7); g.fill(); };
+    disc(PLAZA.x, PLAZA.z, PLAZA.r, "#0f0"); disc(-54, -21, 6.5, "#0f0"); disc(6, -25, 5, "#0f0"); disc(-20, 38, 4.5, "#0f0");
+    g.fillStyle = "#00f"; g.beginPath(); g.roundRect(X(FIELD.x0), Z(FIELD.z0), (FIELD.x1 - FIELD.x0) * s, (FIELD.z1 - FIELD.z0) * s, 9); g.fill(); disc(-22, 53, 5, "#00f"); disc(-70, 6, 4, "#00f"); disc(28, 27, 4, "#00f");
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; return t;
+  }
+
+  /** The curtain wall, open at the gates and standing in the water where the river passes. */
+  private walls() {
+    const pos: number[] = [], nor: number[] = [], at: number[] = [], idx: number[] = [], T = 0.75, TOP = 4.7;
+    const quad = (p: number[][], n: number[], a: number[][]) => { const k = pos.length / 3; p.forEach((q, i) => { pos.push(...q); nor.push(...n); at.push(...a[i]); }); idx.push(k, k + 1, k + 2, k, k + 2, k + 3); };
+    WALL.forEach((a, i) => {
+      const b = WALL[(i + 1) % WALL.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, nx = uz, nz = -ux, from = GATES.includes(i) ? 3.4 : 0, to = L - (GATES.includes((i + 1) % WALL.length) ? 3.4 : 0);
+      // A box from s to e along this stretch, between offsets o0 and o1 across it.
+      const box = (s: number, e: number, o0: number, o1: number, y0: number, y1: number) => {
+        const P = (d: number, o: number, y: number) => [a[0] + ux * d + nx * o, y, a[1] + uz * d + nz * o];
+        quad([P(s, o1, y0), P(e, o1, y0), P(e, o1, y1), P(s, o1, y1)], [nx, 0, nz], [[s, y0], [e, y0], [e, y1], [s, y1]]);
+        quad([P(e, o0, y0), P(s, o0, y0), P(s, o0, y1), P(e, o0, y1)], [-nx, 0, -nz], [[e, y0], [s, y0], [s, y1], [e, y1]]);
+        quad([P(s, o0, y1), P(s, o1, y1), P(e, o1, y1), P(e, o0, y1)], [0, 1, 0], [[s, o0], [s, o1], [e, o1], [e, o0]]);
+        quad([P(s, o0, y0), P(s, o1, y0), P(s, o1, y1), P(s, o0, y1)], [-ux, 0, -uz], [[o0, y0], [o1, y0], [o1, y1], [o0, y1]]);
+        quad([P(e, o1, y0), P(e, o0, y0), P(e, o0, y1), P(e, o1, y1)], [ux, 0, uz], [[o1, y0], [o0, y0], [o0, y1], [o1, y1]]);
+      };
+      box(from, to, -T, T, -1, TOP); const n = Math.floor((to - from) / 1.9), g = (to - from) / n; for (let k = 0; k < n; k++) { const s = from + (k + 0.22) * g; box(s, s + g * 0.56, T - 0.32, T, TOP, TOP + 0.75); box(s, s + g * 0.56, -T, -T + 0.32, TOP, TOP + 0.75); }
+    });
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute("aAt", new THREE.Float32BufferAttribute(at, 2)); g.setIndex(idx);
+    const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader: wallVert, fragmentShader: wallFrag, uniforms: this.U, side: THREE.DoubleSide })); m.frustumCulled = false; this.scene.add(m);
   }
 
   private ground() {
@@ -155,21 +192,25 @@ export class Engine {
     const o = new THREE.Mesh(sea, m.material); o.frustumCulled = false; this.scene.add(o);
   }
 
-  private scatter() {
+  private scatter(houses: House[]) {
     const R = rng(1348), b = this.still;
-    const clear = (x: number, z: number, r: number) => this.places.every((p) => (p.x - x) ** 2 + (p.z - z) ** 2 > (p.size * 0.55 + r) ** 2) && ROADS.every((l) => l.every((p, i) => i % 2 || (p[0] - x) ** 2 + (p[1] - z) ** 2 > 2.6));
+    const clear = (x: number, z: number, r: number) => this.places.every((p) => (p.x - x) ** 2 + (p.z - z) ** 2 > (p.size * 0.55 + r) ** 2) && ROADS.every((l) => l.pts.every((p, i) => i % 2 || (p[0] - x) ** 2 + (p[1] - z) ** 2 > 3.4));
     for (const q of REGIONS) b.add({ art: q.art, x: q.x, y: groundAt(q.x, q.z), z: q.z, h: q.size, kind: FLAG });
-    for (const q of PROJECTS) b.add({ art: q.art, x: q.x, y: groundAt(q.x, q.z), z: q.z, h: q.size ?? 5, kind: FLAG });
-    // Extra roofs so that the city reads as one.
-    for (const [a, x, z, h] of [["house2", 8, 40, 4], ["house3", 19, 37, 4], ["house8", -2, 32, 4.4], ["house1", 30, 33, 4], ["house4", 7, 45, 4.4], ["house6", 33, 50, 4.4], ["house5", 25, 40, 4.4], ["cat3", -52, -40, 4], ["tent2", 60, 11, 4], ["tent3", 53, 2, 4], ["fire", -76, 31, 1.6], ["fire", 60, -40, 2]] as const) b.add({ art: a, x, y: groundAt(x, z), z, h });
-    b.add({ art: "rose", x: 97, y: 0.1, z: 66, h: 22, kind: FLAG }); b.add({ art: "seabeast", x: -88, y: 0.05, z: 70, h: 5, kind: FLAG });
-    for (let i = 0; i < 46; i++) { const x = 40 + R() * 66, z = -74 + R() * 44, h = heightAt(x, z); if (h > 3.2 && clear(x, z, 3)) b.add({ art: ["mount1", "mount2", "mount1", "mount2", "mount3"][(R() * 5) | 0], x, y: h - 0.2, z, h: 3.2 + R() * 2.6, phase: R() * 6 }); }
-    for (let i = 0; i < 26; i++) { const x = -104 + R() * 26, z = -40 + R() * 44, h = heightAt(x, z); if (h > 2.4 && clear(x, z, 3)) b.add({ art: R() < 0.6 ? "mount1" : "mount3", x, y: h - 0.2, z, h: 3 + R() * 2.6 }); }
-    let trees = 0;
-    for (let i = 0; i < 9000 && trees < 1500; i++) {
-      const x = (R() - 0.5) * WORLD.w * 0.94, z = (R() - 0.5) * WORLD.h * 0.92, f = forestAt(x, z), h = heightAt(x, z);
-      if (h < 0.5 || h > 7 || fieldAt(x, z) || R() > f * 0.95 + 0.035 || !clear(x, z, 1.2)) continue;
-      const north = z < -8; const kinds = north ? ["tree6", "tree7", "tree5", "tree11", "tree9"] : ["tree4", "tree8", "tree10", "tree1", "tree2", "tree3", "tree12"];
+    for (const q of PROJECTS) b.add({ art: q.art, x: q.x, y: groundAt(q.x, q.z), z: q.z, h: q.size, kind: FLAG });
+    for (const q of MARKS) if (q.of !== "contact") b.add({ art: q.art, x: q.x, y: groundAt(q.x, q.z), z: q.z, h: q.size, kind: q.of === "house" || q.of === "craft" || q.of === "gate" ? FLAG : 0 });
+    for (const q of houses) b.add({ art: q.art, x: q.x, y: groundAt(q.x, q.z) - 0.05, z: q.z, h: q.h, flip: q.flip, kind: FLAG });
+    WALL.forEach(([x, z], i) => { if (!GATES.includes(i)) b.add({ art: "walltower", x, y: groundAt(x, z) - 0.3, z: z + 0.3, h: 8, kind: FLAG }); });
+    for (const [a, x, z, h] of [["well", 27, 27, 2.4], ["windmill", 24, 82, 7], ["windmill", -40, 82, 7], ["fire", -66, 18, 1.8], ["fire", -45, 41, 1.6], ["fire", -104, 57, 1.8], ["stall1", -5, 11, 2.2], ["stall2", 6, 18, 2.2], ["stall1", -4, 19, 2.2], ["stall2", 52, -10, 2], ["stall1", 76, 15, 2], ["c_wood1", -20, 84, 4], ["c_wood1", -84, 76, 4], ["c_wood1", 60, 80, 4], ["outlands", -76, 80, 3.4]] as const) b.add({ art: a, x, y: groundAt(x, z), z, h, kind: FLAG });
+    b.add({ art: "rose", x: 134, y: 0.1, z: 88, h: 26, kind: FLAG }); b.add({ art: "seabeast", x: -124, y: 0.05, z: 98, h: 6, kind: FLAG });
+    for (let i = 0; i < 70; i++) { const x = 78 + R() * 66, z = -100 + R() * 54, h = heightAt(x, z); if (h > 3 && clear(x, z, 3)) b.add({ art: ["mount1", "mount2", "mount1", "mount2", "mount3"][(R() * 5) | 0], x, y: h - 0.2, z, h: 3.4 + R() * 3, phase: R() * 6 }); }
+    for (let i = 0; i < 34; i++) { const x = -156 + R() * 30, z = -66 + R() * 54, h = heightAt(x, z); if (h > 2.4 && clear(x, z, 3)) b.add({ art: R() < 0.6 ? "mount1" : "mount3", x, y: h - 0.2, z, h: 3 + R() * 2.6 }); }
+    let trees = 0; const most = this.few ? 850 : 1700;
+    for (let i = 0; i < 14000 && trees < most; i++) {
+      const x = (R() - 0.5) * WORLD.w * 0.94, z = (R() - 0.5) * WORLD.h * 0.94, h = heightAt(x, z); if (h < 0.5 || h > 7) continue;
+      const inside = wallDistance(x, z), f = forestAt(x, z);
+      if (inside > -3.5) { if (inside < 3 || R() > 0.13 || houses.some((q) => (q.x - x) ** 2 + (q.z - z) ** 2 < 5)) continue; } else if (fieldAt(x, z) || R() > f * 0.95 + 0.035) continue;
+      if (!clear(x, z, 1.2) || (Math.abs(x + 101) < 7 && z > 8 && z < 20)) continue;
+      const kinds = z < -50 ? ["tree6", "tree7", "tree5", "tree11", "tree9"] : ["tree4", "tree8", "tree10", "tree1", "tree2", "tree3", "tree12"];
       b.add({ art: kinds[(R() * kinds.length) | 0], x, y: h - 0.05, z, h: 2.1 + R() * 1.7, sway: 1, flip: R() < 0.5 ? -1 : 1, phase: R() * 6.28 }); trees++;
     }
     b.flush(); this.batchMeshes(b);
@@ -186,24 +227,24 @@ export class Engine {
   private populate() {
     const R = rng(77);
     const folk = (names: string[], x: number, z: number, r: number, n: number, h = 1.9, speed = 1.1) => { for (let i = 0; i < n; i++) this.walkers.push({ art: names[i % names.length], h: h * (0.92 + R() * 0.16), hx: x, hz: z, r, x: x + (R() - 0.5) * r, z: z + (R() - 0.5) * r, tx: x, tz: z, wait: R() * 4, speed: speed * (0.7 + R() * 0.6), flip: 1, hop: R() * 6 }); };
-    folk(["p_lady", "p_king", "p_guard", "p_queen"], 0, 3, 11, 5);
-    folk(["p_monk", "p_friar", "p_monk"], -57, -31, 13, 6);
-    folk(["p_knight", "p_fencer", "p_lord", "p_guard", "p_horn", "p_lady"], 57, 8, 15, 9);
-    folk(["p_lord", "p_lady", "p_fiddle", "p_farmer", "p_friar", "p_lute", "p_queen"], 14, 40, 22, 13);
-    folk(["p_smith", "p_farmer", "p_smith"], 62, -40, 9, 4);
-    folk(["p_lute", "p_fiddle"], -29, 17, 5, 3);
-    folk(["p_reaper", "p_farmer"], -6, 18, 12, 5);
-    folk(["sheep"], -14, 24, 10, 7, 1.25, 0.5); folk(["cow"], 10, 16, 9, 4, 1.6, 0.4); folk(["deer"], -66, -14, 18, 4, 2, 2.2); folk(["deer"], -24, -36, 16, 3, 2, 2.2);
-    folk(["dog"], 40, 34, 9, 2, 1, 2.6); folk(["donkey"], -48, 22, 9, 2, 1.7, 0.8); folk(["boar", "wolf"], -84, 34, 14, 4, 1.3, 1.6);
+    folk(["p_lord", "p_lady", "p_fiddle", "p_farmer", "p_friar", "p_lute", "p_queen"], 0, 14, 20, 14);
+    folk(["p_monk", "p_friar", "p_scribe"], -53, -20, 16, 8); folk(["p_horn", "p_lady", "p_farmer", "p_lute"], 6, -23, 20, 9); folk(["p_horn", "p_guard"], -16, -22, 14, 4);
+    folk(["p_knight", "p_fencer", "p_lord", "p_guard", "p_horn", "p_lady"], 65, 9, 24, 12); folk(["p_fiddle", "p_lute", "p_lady"], -20, 38, 12, 5);
+    folk(["p_smith", "p_farmer", "p_smith"], -60, 18, 10, 5); folk(["p_farmer", "p_reaper", "p_friar"], -48, 44, 16, 6); folk(["p_guard"], -80, 5, 4, 2, 2); folk(["p_guard"], 4, -45, 4, 2, 2); folk(["p_guard"], 88, 11, 4, 2, 2);
+    folk(["p_smith", "p_scribe", "p_horn", "p_guard", "p_lord"], -114, 12, 26, 9); folk(["p_queen", "p_king", "p_guard"], -72, -68, 12, 5); folk(["p_guard", "p_knight"], -46, -63, 12, 5); folk(["p_king", "p_lady", "p_monk"], 28, -73, 12, 5);
+    folk(["p_lute", "p_fiddle"], -108, 58, 6, 3); folk(["p_reaper", "p_farmer"], -60, 72, 16, 5);
+    folk(["sheep"], -30, 80, 14, 8, 1.25, 0.5); folk(["cow"], 40, 80, 14, 5, 1.6, 0.4); folk(["deer"], -20, -78, 22, 5, 2, 2.2); folk(["deer"], 122, 22, 16, 4, 2, 2.2);
+    folk(["dog"], 10, 30, 14, 3, 1, 2.6); folk(["donkey"], -90, 66, 14, 3, 1.7, 0.8); folk(["boar", "wolf"], -132, 50, 14, 4, 1.3, 1.6);
     this.batchMeshes(this.live);
   }
 
-  private glows() {
+  private glows(houses: House[]) {
     const pts: number[] = [], size: number[] = [], ph: number[] = [];
     const add = (x: number, y: number, z: number, s: number) => { pts.push(x, y, z); size.push(s); ph.push(pts.length); };
     for (const q of REGIONS) { add(q.x - q.size * 0.32, groundAt(q.x, q.z) + 1.3, q.z + 0.6, 2.8); add(q.x + q.size * 0.32, groundAt(q.x, q.z) + 1.3, q.z + 0.6, 2.8); }
-    for (const q of PROJECTS) if (q.status !== "ruin") add(q.x + (q.size ?? 5) * 0.2, groundAt(q.x, q.z) + 1, q.z + 0.5, 1.9);
-    add(-76, groundAt(-76, 31) + 0.8, 31.3, 4); add(60, groundAt(60, -40) + 1, -39.6, 5);
+    for (const q of PROJECTS) if (q.status !== "ruin") add(q.x + q.size * 0.2, groundAt(q.x, q.z) + 1, q.z + 0.5, 1.9);
+    houses.forEach((q, i) => { if (i % 3 === 0) add(q.x + 0.4, groundAt(q.x, q.z) + 0.9, q.z + 0.3, 1.2); }); for (const q of MARKS) if (q.of === "gate" || q.of === "house" || q.of === "craft") add(q.x, groundAt(q.x, q.z) + 1.2, q.z + 0.5, 2.4);
+    for (const [x, z] of [[-66, 18], [-45, 41], [-104, 57]]) add(x, groundAt(x, z) + 0.8, z + 0.3, 4);
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3)); g.setAttribute("aSize", new THREE.Float32BufferAttribute(size, 1)); g.setAttribute("aPhase", new THREE.Float32BufferAttribute(ph, 1));
     const m = new THREE.Points(g, new THREE.ShaderMaterial({ vertexShader: glowVert, fragmentShader: glowFrag, uniforms: this.U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); m.frustumCulled = false; m.renderOrder = 4; this.scene.add(m);
   }
@@ -237,11 +278,11 @@ export class Engine {
   /** Straight there. The interface covers the jump with an ink wash. */
   jump(id: string) {
     const p = this.places.find((q) => q.id === id) ?? this.pinPlace(id); if (!p) return;
-    const spot = [[0, 3], [0, 2], [3, 2], [-3, 2], [0, 4.5], [0, 0]].find(([a, b]) => walkable(p.x + a, p.z + b)) ?? [0, 0];
+    const spot = (p.type === "mark" && p.size < 5 ? [[0, 1.6], [0, 2.4], [1.6, 1.6], [-1.6, 1.6], [0, 0], [0, 3]] : [[0, 3], [0, 2], [3, 2], [-3, 2], [0, 4.5], [0, 0]]).find(([a, b]) => walkable(p.x + a, p.z + b)) ?? [0, 0];
     this.rider.x = this.cam.x = p.x + spot[0]; this.rider.z = this.cam.z = p.z + spot[1]; this.stop(); this.cam.follow = true; this.cam.zoomTo = Math.min(this.cam.zoomTo, 0.32); this.reveal(this.rider.x, this.rider.z, 22); this.checkNear();
   }
   stop() { this.path = []; this.target = null; this.routeGeo.setDrawRange(0, 0); this.ev.riding(null); }
-  overview() { this.cam.zoomTo = 1; this.cam.follow = false; this.cam.yawTo = 0; }
+  overview() { this.cam.zoomTo = 1; this.cam.follow = false; this.cam.yawTo = 0; if (this.W < this.H) this.lookAt = [this.rider.x * 0.35, 0]; }
   descend(z = 0.3) { this.cam.zoomTo = z; this.cam.follow = true; }
   zoomBy(d: number) { this.cam.zoomTo = clamp(this.cam.zoomTo + d); if (this.cam.zoomTo > 0.9) this.cam.yawTo = 0; }
   toggleMap() { if (this.cam.zoomTo > 0.75) this.descend(); else this.overview(); return this.cam.zoomTo > 0.75; }
@@ -250,13 +291,13 @@ export class Engine {
   private pinPlace(id: string): Place | undefined { const p = this.pins.find((q) => q.id === id); return p && { id, name: "Your mark", type: "pin", x: p.x, z: p.z, size: 1 }; }
   trailData() { return this.trail; }
   explored() { const d = this.fogCtx.getImageData(0, 0, WORLD.w, WORLD.h).data; let land = 0, seen = 0; for (let j = 0; j < WORLD.h; j += 3) for (let i = 0; i < WORLD.w; i += 3) if (heightAt(i - WORLD.w / 2, j - WORLD.h / 2) > 0) { land++; if (d[(j * WORLD.w + i) * 4] > 110) seen++; } return seen / land; }
-  revealAll() { for (let x = -110; x <= 110; x += 14) for (let z = -70; z <= 70; z += 14) this.reveal(x, z, 22, false); }
+  revealAll() { for (let x = -150; x <= 150; x += 14) for (let z = -100; z <= 100; z += 14) this.reveal(x, z, 24, false); }
   celebrate() { this.flash = 14; }
   /** Shut the fog: the title screen shows the whole painted map, a rider has to earn it. */
   veil() { this.showTo = 0; }
   private showTo = 1;
 
-  private reveal(x: number, z: number, r = 17, keep = true) {
+  private reveal(x: number, z: number, r = 24, keep = true) {
     const g = this.fogCtx, px = x + WORLD.w / 2, py = z + WORLD.h / 2, gr = g.createRadialGradient(px, py, 0, px, py, r);
     gr.addColorStop(0, "#fff"); gr.addColorStop(0.55, "#e0e0e0"); gr.addColorStop(1, "#000"); g.fillStyle = gr; g.fillRect(px - r, py - r, r * 2, r * 2); this.fogTex.needsUpdate = true;
     if (keep) { this.trail.push(Math.round(x), Math.round(z)); if (this.trail.length > 1600) this.trail.splice(0, 2); this.lastReveal = [x, z]; }
@@ -330,11 +371,11 @@ export class Engine {
 
   // --- Every frame ---------------------------------------------------------------
 
-  private far() { const t = Math.tan((19 * Math.PI) / 180) * 2; return Math.max((WORLD.h * 0.98) / t, (WORLD.w * (this.W / this.H < 1 ? 0.44 : 0.98)) / (t * (this.W / this.H))); }
+  private far() { const t = Math.tan((19 * Math.PI) / 180) * 2; return Math.max((WORLD.h * 0.98) / t, (WORLD.w * (this.W / this.H < 1 ? 0.62 : 0.98)) / (t * (this.W / this.H))); }
   private dist() { return 17 * Math.pow(this.far() / 17, this.cam.zoom); }
   private pitch() { return lerp(30, 86, smooth(0.12, 0.92, this.cam.zoom)) * (Math.PI / 180); }
 
-  private resize() { const w = this.canvas.clientWidth || 1, h = this.canvas.clientHeight || 1; this.W = w; this.H = h; this.r.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.U.uScale.value = (h * this.ratio) / (2 * Math.tan((19 * Math.PI) / 180)); }
+  private resize() { const w = this.canvas.clientWidth || 1, h = this.canvas.clientHeight || 1; this.W = w; this.H = h; this.r.setSize(w, h, false); this.camera.aspect = w / h; for (const l of this.labels.values()) delete l.dataset.w; this.camera.updateProjectionMatrix(); this.U.uScale.value = (h * this.ratio) / (2 * Math.tan((19 * Math.PI) / 180)); }
 
   private frame = (now: number) => {
     if (this.dead) return; this.raf = requestAnimationFrame(this.frame);
@@ -361,7 +402,7 @@ export class Engine {
     const r = this.rider, k = this.keys, yaw = this.cam.yaw; let ix = 0, iz = 0;
     if (k.has("a") || k.has("arrowleft")) ix--; if (k.has("d") || k.has("arrowright")) ix++; if (k.has("w") || k.has("arrowup")) iz--; if (k.has("s") || k.has("arrowdown")) iz++;
     if (k.has("q")) this.cam.yawTo += dt * 1.4; if (k.has("r")) this.cam.yawTo -= dt * 1.4;
-    const road = 1; let wx = 0, wz = 0; const top = 13 * road;
+    const road = 1; let wx = 0, wz = 0; const top = 15 * road;
     if (ix || iz) { if (this.path.length) this.stop(); const l = Math.hypot(ix, iz); ix /= l; iz /= l; wx = (ix * Math.cos(yaw) + iz * Math.sin(yaw)) * top; wz = (-ix * Math.sin(yaw) + iz * Math.cos(yaw)) * top; this.cam.follow = true; this.lookAt = null; if (this.cam.zoomTo > 0.75) this.cam.zoomTo = 0.34; }
     else if (this.path.length) {
       while (this.path.length > 1 && Math.hypot(this.path[0][0] - r.x, this.path[0][1] - r.z) < 1.1) this.path.shift();
@@ -382,7 +423,7 @@ export class Engine {
   private checkNear() {
     const r = this.rider; let best: Place | null = null, bd = Infinity;
     for (const p of this.places) {
-      const d = Math.hypot(p.x - r.x, p.z - r.z), reach = p.type === "region" ? p.size * 0.62 + 1.5 : p.type === "margin" ? 4 : 4.2;
+      const d = Math.hypot(p.x - r.x, p.z - r.z), reach = p.type === "region" ? p.size * 0.62 + 1.5 : p.type === "margin" ? 4 : p.type === "mark" ? Math.max(3.6, p.size * 0.5) : Math.max(4, p.size * 0.52);
       if (d < reach && d / reach < bd) { bd = d / reach; best = p; }
       if (p.type !== "margin" && d < reach + 5 && !this.seen.has(p.id)) { this.seen.add(p.id); this.ev.discover(p.id); }
     }
@@ -400,7 +441,7 @@ export class Engine {
     const d = this.drag; if (!this.pointers.size && Math.hypot(d.vx, d.vy) > 0.3) { this.pan(d.vx, d.vy); const f = Math.exp(-dt * 5); d.vx *= f; d.vy *= f; }
     if (c.follow) { c.x = lerp(c.x, this.rider.x + this.rider.vx * 0.22, k); c.z = lerp(c.z, this.rider.z + this.rider.vz * 0.22, k); } else if (this.lookAt) { c.x = lerp(c.x, this.lookAt[0], k); c.z = lerp(c.z, this.lookAt[1], k); }
     const dist = this.dist(), pitch = this.pitch(), t = Math.tan((19 * Math.PI) / 180), hw = Math.max(0, WORLD.w / 2 - dist * t * this.camera.aspect * 0.96), hh = Math.max(0, WORLD.h / 2 - dist * t * 0.96), fl = smooth(0.3, 0.9, c.zoom);
-    const x = lerp(c.x, clamp(c.x, -hw, hw), fl), z = lerp(c.z, clamp(c.z, -hh, hh), fl); if (!c.follow) { c.x = clamp(x, -118, 118); c.z = clamp(z, -78, 78); }
+    const x = lerp(c.x, clamp(c.x, -hw, hw), fl), z0 = lerp(c.z, clamp(c.z, -hh, hh), fl); this.raise = lerp(this.raise, this.titled && this.W < this.H ? dist * t * 0.42 : 0, this.t < 0.5 ? 1 : k); const z = z0 + this.raise; if (!c.follow) { c.x = clamp(x, -WORLD.w / 2, WORLD.w / 2); c.z = clamp(z0, -WORLD.h / 2, WORLD.h / 2); }
     const gy = lerp(groundAt(x, z), 0, fl) + 1.2 * (1 - fl);
     this.camera.position.set(x + Math.sin(c.yaw) * Math.cos(pitch) * dist, gy + Math.sin(pitch) * dist, z + Math.cos(c.yaw) * Math.cos(pitch) * dist);
     // Never dive into a hillside.
@@ -411,6 +452,8 @@ export class Engine {
     U.uHazeFar.value = lerp(dist * 4.2, dist * 1.5, this.haze); (U.uCentre.value as THREE.Vector3).set(x, gy, z); U.uBox.value = clamp(dist * 1.6, 34, 130);
     U.uShow.value = lerp(U.uShow.value, this.showTo, 1 - Math.exp(-dt * 1.3)); if (this.showTo && !c.follow && !this.calm) c.yawTo = 0;
     const l0 = (U.uLights.value as THREE.Vector4[])[0]; l0.set(this.rider.x, groundAt(this.rider.x, this.rider.z) + 1.5, this.rider.z, 0.85);
+    // Keep the rider in sight behind roofs and walls.
+    const s = this.screen(this.rider.x, groundAt(this.rider.x, this.rider.z) + 1.4, this.rider.z), peep = U.uPeep.value as THREE.Vector4; if (s && flat < 0.4) peep.set(s[0] * this.ratio, (this.H - s[1]) * this.ratio, this.v.set(this.rider.x, l0.y, this.rider.z).distanceTo(this.camera.position), 62 * this.ratio); else peep.z = -99;
     const cur = U.uCursor.value as THREE.Vector3; if (this.path.length) { const p = this.path[this.path.length - 1]; cur.set(p[0], p[1], 1); } else cur.z = 0;
   }
 
@@ -425,14 +468,16 @@ export class Engine {
       const go = w.wait <= 0; b.add({ art: w.art, x: w.x, y: groundAt(w.x, w.z) + (go ? Math.abs(Math.sin(w.hop)) * 0.09 : 0), z: w.z, h: w.h, flip: w.flip * art[w.art].face, lean: go ? Math.sin(w.hop) * 0.07 : 0 });
     }
     // Ships keep to deep water around the realm.
-    ["ship1", "ship2", "ship3", "ship4"].forEach((s, i) => { const a = T * (0.012 + i * 0.002) * (i % 2 ? -1 : 1) + i * 1.7, c3 = Math.cos(a), s3 = Math.sin(a), rad = 1 / Math.pow(Math.pow(Math.abs(c3), 4) + Math.pow(Math.abs(s3), 4), 0.25), x = c3 * rad * 112, zz = s3 * rad * 73, dir = (i % 2 ? 1 : -1) * s3 * cy; b.add({ art: s, x, y: 0.02 + Math.sin(T * 1.3 + i) * 0.08, z: zz, h: 5.2, flip: (dir >= 0 ? 1 : -1) * art[s].face, lean: Math.sin(T * 1.1 + i * 2) * 0.05, kind: FLAG }); });
+    ["ship1", "ship2", "ship3", "ship4"].forEach((s, i) => { const a = T * (0.012 + i * 0.002) * (i % 2 ? -1 : 1) + i * 1.7, c3 = Math.cos(a), s3 = Math.sin(a), rad = 1 / Math.pow(Math.pow(Math.abs(c3), 4) + Math.pow(Math.abs(s3), 4), 0.25), x = c3 * rad * 153, zz = s3 * rad * 104, dir = (i % 2 ? 1 : -1) * s3 * cy; b.add({ art: s, x, y: 0.02 + Math.sin(T * 1.3 + i) * 0.08, z: zz, h: 5.2, flip: (dir >= 0 ? 1 : -1) * art[s].face, lean: Math.sin(T * 1.1 + i * 2) * 0.05, kind: FLAG }); });
     // Things that surface.
-    [["mermaid", -112, 24, 3.4], ["dragon2", 108, 20, 4.4], ["mermaid", 74, 66, 3.2]].forEach(([a, x, zz, h], i) => { const up = smooth(0.1, 0.5, Math.sin(T * 0.22 + i * 2.1)); if (up > 0.01) b.add({ art: a as string, x: x as number, y: 0.02, z: zz as number, h: h as number, sy: up, kind: FLAG, lean: Math.sin(T + i) * 0.04 }); });
+    [["mermaid", -154, 34, 3.6], ["dragon2", 152, 40, 5], ["mermaid", 100, 98, 3.4]].forEach(([a, x, zz, h], i) => { const up = smooth(0.1, 0.5, Math.sin(T * 0.22 + i * 2.1)); if (up > 0.01) b.add({ art: a as string, x: x as number, y: 0.02, z: zz as number, h: h as number, sy: up, kind: FLAG, lean: Math.sin(T + i) * 0.04 }); });
     // Birds, and the dragon over the mountains.
-    for (let i = 0; i < 12; i++) { const g = (i / 4) | 0, cx = [0, -58, 40][g], cz = [10, -30, 36][g], a = T * (0.24 + g * 0.05) + (i % 4) * 0.42, x = cx + Math.cos(a) * (15 + g * 4 + (i % 4)), zz = cz + Math.sin(a) * (10 + (i % 3) * 2); b.add({ art: "flyer", x, y: 8.5 + (i % 4) * 0.7, z: zz, h: 1.3 * (1 + (big - 1) * 0.5), sy: 0.72 + 0.28 * Math.sin(T * 9 + i * 2), flip: Math.sin(a) > 0 ? -art.flyer.face : art.flyer.face, kind: AIR }); }
-    { const n = this.flash > 0 ? 5 : 1; this.flash = Math.max(0, this.flash - dt); for (let i = 0; i < n; i++) { const a = T * 0.3 + i * 1.25, cx = i || this.flash > 0 ? r.x : 70, cz = i || this.flash > 0 ? r.z : -50; b.add({ art: i % 2 ? "griffin" : "dragon", x: cx + Math.cos(a) * (n > 1 ? 11 : 20), y: 15 + Math.sin(T * 0.9 + i) * 1.4, z: cz + Math.sin(a) * (n > 1 ? 7 : 12), h: 5.5, flip: (Math.sin(a) > 0 ? -1 : 1) * art.dragon.face, lean: Math.sin(T * 1.4 + i) * 0.1, kind: AIR }); } }
-    const cs = smooth(0.42, 0.7, z); if (cs > 0.01) for (let i = 0; i < 9; i++) { const x = ((i * 57 + T * (this.calm ? 0 : 0.9 + (i % 3) * 0.3)) % 290) - 145, zz = -70 + ((i * 41) % 140); b.add({ art: "cloud", x, y: 12, z: zz, h: (8 + (i % 3) * 3) * cs, kind: AIR }); }
+    for (let i = 0; i < 12; i++) { const g = (i / 4) | 0, cx = [0, -56, 116][g], cz = [6, -26, 44][g], a = T * (0.24 + g * 0.05) + (i % 4) * 0.42, x = cx + Math.cos(a) * (15 + g * 4 + (i % 4)), zz = cz + Math.sin(a) * (10 + (i % 3) * 2); b.add({ art: "flyer", x, y: 8.5 + (i % 4) * 0.7, z: zz, h: 1.3 * (1 + (big - 1) * 0.5), sy: 0.72 + 0.28 * Math.sin(T * 9 + i * 2), flip: Math.sin(a) > 0 ? -art.flyer.face : art.flyer.face, kind: AIR }); }
+    { const n = this.flash > 0 ? 5 : 1; this.flash = Math.max(0, this.flash - dt); for (let i = 0; i < n; i++) { const a = T * 0.3 + i * 1.25, cx = i || this.flash > 0 ? r.x : 110, cz = i || this.flash > 0 ? r.z : -72; b.add({ art: i % 2 ? "griffin" : "dragon", x: cx + Math.cos(a) * (n > 1 ? 11 : 20), y: 15 + Math.sin(T * 0.9 + i) * 1.4, z: cz + Math.sin(a) * (n > 1 ? 7 : 12), h: 5.5, flip: (Math.sin(a) > 0 ? -1 : 1) * art.dragon.face, lean: Math.sin(T * 1.4 + i) * 0.1, kind: AIR }); } }
+    const cs = smooth(0.42, 0.7, z); if (cs > 0.01) for (let i = 0; i < 9; i++) { const x = ((i * 57 + T * (this.calm ? 0 : 0.9 + (i % 3) * 0.3)) % 380) - 190, zz = -96 + ((i * 53) % 192); b.add({ art: "cloud", x, y: 12, z: zz, h: (8 + (i % 3) * 3) * cs, kind: AIR }); }
     for (const m of MARGINALIA) { const found = this.foundMargins.has(m.id); b.add({ art: m.art, x: m.x, y: groundAt(m.x, m.z) + (found ? 0 : Math.abs(Math.sin(T * 2.2 + m.x)) * 0.12), z: m.z, h: 2.1, lean: Math.sin(T * 1.6 + m.x) * 0.06 }); }
+    for (const m of MARKS) if (m.of === "contact") b.add({ art: "bird", x: m.x, y: groundAt(m.x, m.z) + 0.2 + Math.max(0, Math.sin(T * 2.6 + m.i * 2)) * 0.3, z: m.z, h: m.size, flip: m.i % 2 ? 1 : -1, lean: Math.sin(T * 2 + m.i) * 0.05 });
+    for (const id of this.beacons) { const p = this.places.find((q) => q.id === id); if (p) b.add({ art: "sun", x: p.x, y: groundAt(p.x, p.z) + p.size + 1.2 + Math.sin(T * 2 + p.x) * 0.4, z: p.z, h: 3.4 * big * (1 + Math.sin(T * 4) * 0.06), lean: T * 0.6, kind: AIR }); }
     for (const p of this.pins) b.add({ art: "p_horn", page: 2, x: p.x, y: groundAt(p.x, p.z) + 0.3, z: p.z, h: 2 * big, kind: FLAG, lean: Math.sin(T * 2) * 0.05 });
     b.flush();
   }
@@ -440,20 +485,26 @@ export class Engine {
   private boxes: number[][] = [];
   private placeLabels() {
     const z = this.cam.zoom, up = this.U.uUp.value as THREE.Vector3, far = this.dist(), boxes = this.boxes; boxes.length = 0;
-    if (this.W > 760) { boxes.push([this.W / 2, 34, Math.min(280, this.W * 0.23)]); for (let y = 24; y < 350; y += 24) boxes.push([this.W - 70, y, 62]); boxes.push([110, 34, 110], [110, 62, 110]); }
-    const show = (id: string, p: { x: number; z: number; size: number }, on: boolean) => {
+    if (this.W > 760) { boxes.push([this.W / 2, 34, Math.min(280, this.W * 0.23)], [this.W / 2, 62, Math.min(280, this.W * 0.23)]); for (let y = 24; y < 350; y += 24) boxes.push([this.W - 70, y, 62]); boxes.push([110, 34, 110], [110, 62, 110]); }
+    const show = (id: string, p: { x: number; z: number; size: number }, on: boolean, nudge = false) => {
       const el = this.labels.get(id); if (!el) return; let vis = on; let s: [number, number] | null = null;
       if (vis) { const lift = p.size * 1.02; s = this.screen(p.x + up.x * lift, groundAt(p.x, p.z) + up.y * lift, p.z + up.z * lift); if (!s || s[0] < -60 || s[1] < -10 || s[0] > this.W + 60 || s[1] > this.H + 50) vis = false; }
       if (vis && s) {
-        const w = (Number(el.dataset.w) || Number((el.dataset.w = String(el.offsetWidth || 90)))) / 2 + 3, h = 24;
-        for (const b of boxes) if (Math.abs(b[0] - s[0]) < b[2] + w && Math.abs(b[1] - s[1]) < h) { vis = false; break; }
+        const w = (Number(el.dataset.w) || Number((el.dataset.w = String(el.offsetWidth || 90)))) / 2 + 3, h = nudge && this.W > 760 ? 30 : 24;
+        if (nudge && s[0] > 0 && s[0] < this.W) { const legend = z > 0.75 && this.W > 760 && this.H > 500 && s[1] > this.H - 400 ? 226 : 0; s[0] = clamp(s[0], legend + w + 2, this.W - w - 2); }
+        const at = s, hit = (dy: number) => boxes.some((b) => Math.abs(b[0] - at[0]) < b[2] + w + 6 && Math.abs(b[1] - at[1] - dy) < h);
+        // The name of a quarter steps aside rather than vanish.
+        const dy = (nudge ? [0, 31, -31, 62, -62, 93, -93] : [0]).find((q) => !hit(q)); if (dy === undefined) vis = false; else s[1] += dy;
         if (vis) { boxes.push([s[0], s[1], w]); el.style.transform = `translate(${s[0].toFixed(1)}px,${s[1].toFixed(1)}px) translate(-50%,-100%)`; }
       }
       const st = vis ? "1" : "0"; if (el.dataset.on !== st) { el.dataset.on = st; el.tabIndex = vis ? 0 : -1; }
     };
     for (const p of this.pins) show(p.id, { ...p, size: 3 }, true);
-    for (const p of this.places) if (p.type === "region") show(p.id, p, true);
-    for (const p of this.places) if (p.type === "project") show(p.id, p, far < 125 && (far > 60 ? true : Math.hypot(p.x - this.cam.x, p.z - this.cam.z) < far * 0.95));
+    for (const p of this.places) if (p.type === "region") show(p.id, p, true, far > 60);
+    // Fewer names the higher you go, and fewer still on a small screen.
+    const reach = this.W < 760 ? 80 : 130, lit = (id: string) => this.beacons.includes(id);
+    for (const p of this.places) if (p.type === "project") show(p.id, p, lit(p.id) || (far < reach && (far > 60 ? true : Math.hypot(p.x - this.cam.x, p.z - this.cam.z) < far * 0.95)));
+    for (const p of this.places) if (p.type === "mark") show(p.id, p, (far < reach * 0.4 && Math.hypot(p.x - this.cam.x, p.z - this.cam.z) < far * 0.8) || (p.size > 7 && far < reach * 0.7));
   }
 
   setLabel(id: string, el: HTMLElement | null) { if (el) this.labels.set(id, el); else this.labels.delete(id); }

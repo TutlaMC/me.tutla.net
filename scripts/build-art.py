@@ -6,7 +6,7 @@ Needs Pillow. Output is committed (public/art, src/data/art.json, src/data/credi
 Each line of PICKS: name  asset-id  size  facing (R/L, for things that move)
 """
 import json, os, sys
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 from PIL import Image
 
@@ -135,9 +135,85 @@ r_door door-codex-manesse-3 320
 r_ship ship-bayeux-tapestry-1 320 R
 r_horses horse-bayeux-tapestry-27 360 R
 r_tower tower-bayeux-tapestry-5 280
+cathedral castle-chronicon-pictum-2 420
+playhouse castle-codex-manesse-1 340
+guildhall house-maciejowski-bible-11 380
+bluehall church-maciejowski-bible-7 320
+barracks castle-chronicon-pictum-5 320
+school church-maciejowski-bible-1 280
+gatehouse castle-historiated-initials-1 300
+walltower tower-weltchronik-2 220
+market tower-maciejowski-bible-18 280
+arch1 arch-maciejowski-bible-5 280
+arch2 arch-maciejowski-bible-6 300
+arch3 arch-maciejowski-bible-1 280
+arch4 arch-tools-in-art-1 240
+windmill windmill-romance-of-alexander-ms-bodley-2-1 280
+well well-catalan-atlas-5 150
+c_blue1 church-maciejowski-bible-9 200
+c_blue2 tower-maciejowski-bible-9 200
+c_blue3 tower-maciejowski-bible-22 200
+c_blue4 church-maciejowski-bible-3 200
+c_red1 tower-maciejowski-bible-10 200
+c_red2 tower-codex-manesse-2 200
+c_red3 tower-codex-manesse-4 200
+c_red4 tower-weltchronik-3 200
+c_tall1 house-maciejowski-bible-2 210
+c_tall2 house-maciejowski-bible-4 210
+c_wood1 house-luttrell-psalter-1 200
+c_wood2 castle-maciejowski-bible-13 210
+c_pale1 tower-weltchronik-1 200
+c_pale2 castle-arms-and-armour-in-medieval-mini-1 210
+c_green1 church-chronicon-pictum-1 200
+c_green2 tower-chronicon-pictum-5 200
+c_gold1 tower-tacuinum-sanitatis-casanatense-4-3 200
+c_gold2 tower-tacuinum-sanitatis-casanatense-4-1 200
+c_rose1 tower-romance-of-alexander-ms-bodley-2-2 200
+c_rose2 castle-historiated-initials-4 200
+c_old1 castle-catalan-atlas-1 200
+c_old2 castle-catalan-atlas-24 200
+c_old3 church-catalan-atlas-13 200
+c_old4 tower-catalan-atlas-5 170
+stone column-13th-century-manuscript-unidenti-1 150
+stall1 table-tacuinum-sanitatis-casanatense-4-4 150
+stall2 table-tacuinum-sanitatis-casanatense-4-1 150
+b1 banner-codex-manesse-20 170
+b2 banner-codex-manesse-24 170
+b3 banner-aberdeen-bestiary-1 170
+b4 banner-codex-manesse-22 170
+b5 banner-aberdeen-bestiary-2 170
+s1 shield-codex-manesse-45 130
+s2 shield-codex-manesse-47 130
+s3 shield-codex-manesse-28 130
+s4 shield-codex-manesse-21 130
+s5 shield-codex-manesse-68 130
+s6 shield-codex-manesse-24 130
+s7 shield-codex-manesse-64 130
+s8 shield-codex-manesse-71 130
+book shield-codex-manesse-34 130
+i_s initial-letter-codex-of-the-musicians-4 300
+i_a initial-letter-aberdeen-bestiary-16 300
+i_f initial-letter-a-phoenix-2 300
+i_l initial-letter-codex-of-the-musicians-2 300
+i_d initial-letter-a-night-heron-3 300
+i_t initial-letter-14th-century-manuscript-unidenti-2 300
+i_p initial-letter-initial-e-an-equestrian-duel-bet-2 300
+i_h initial-letter-a-hoopoe-1 300
+i_e initial-letter-an-elephant-carrying-three-soldi-1 300
+o_knot initial-letter-aberdeen-bestiary-22 400
+o_crest initial-letter-aberdeen-bestiary-21 400
+o_flourish initial-letter-luttrell-psalter-9 500
+o_leaf leaf-aberdeen-bestiary-5 400
+o_vine leaf-aberdeen-bestiary-2 400
+o_acanthus leaf-antiphonary-cod-cor-1-folio-102-1 400
+f_blue ornamental-frame-bestiaries-5 640
+f_stripe ornamental-frame-codex-manesse-12 640
+f_gold ornamental-frame-bestiaries-8 640
+f_braid ornamental-frame-aberdeen-bestiary-85 640
+f_red ornamental-frame-codex-manesse-16 640
 """
 # Only shown in menus, so kept out of the world textures.
-UI_ONLY = ("j_", "r_")
+UI_ONLY = ("j_", "r_", "i_", "o_", "f_")
 PAGE, PAD = 2048, 4
 
 def cut(job):
@@ -182,7 +258,9 @@ def main():
         page.paste(im, (x + PAD, y + PAD)); shelf = max(shelf, h)
         meta[name].update(p=len(pages) - 1, uv=[round((x + PAD) / PAGE, 5), round((y + PAD) / PAGE, 5), round(im.width / PAGE, 5), round(im.height / PAGE, 5)])
         x += w
-    for i, p in enumerate(pages): p.save(out / f"atlas{i}.webp", quality=82, method=6)
+    # Full size, and half size for phones. Pillow lets go of the interpreter while it encodes, so threads are enough.
+    def save(job): i, small = job; p = pages[i]; (p.resize((PAGE // 2, PAGE // 2), Image.LANCZOS) if small else p).save(out / f"atlas{i}{'s' if small else ''}.webp", quality=80, method=6)
+    with ThreadPoolExecutor(4) as pool: list(pool.map(save, [(i, small) for i in range(len(pages)) for small in (False, True)]))
     (root / "src/data/art.json").write_text(json.dumps(meta, separators=(",", ":")))
     (root / "src/data/credits.json").write_text(json.dumps(credits, ensure_ascii=False, indent=1))
     print(len(items), "cutouts,", len(pages), "atlas pages, licences:", {c["licence"] for c in credits.values()})

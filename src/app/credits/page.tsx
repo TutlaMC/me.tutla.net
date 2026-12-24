@@ -11,7 +11,7 @@ export default function Credits() {
   for (const c of Object.values(CREDITS as Record<string, Credit>)) { const w = works.get(c.url); if (w) w.n++; else works.set(c.url, { ...c, n: 1 }); }
   const list = [...works.values()].sort((a, b) => a.work.localeCompare(b.work));
   return (
-    <main className="scroll">
+    <main className="scroll plainpage">
       <h1>Credits</h1>
       <p className="lead">Every figure here was cut from a real medieval picture. They come from the <a href="https://medieval.tutla.net">Tutla Medieval Asset Library</a>, and the source pictures from Wikimedia Commons.</p>
       <p className="links"><Link className="btn" href="/">Back to the map</Link></p>

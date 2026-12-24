@@ -1114,5 +1114,689 @@
   "by": "Myrabella",
   "url": "https://commons.wikimedia.org/wiki/File:Bayeux_Tapestry_scene23_Harold_oath_William.jpg",
   "licence": "Public domain"
+ },
+ "cathedral": {
+  "id": "castle-chronicon-pictum-2",
+  "work": "Chronicon Pictum",
+  "date": "circa 1360",
+  "folio": "page141",
+  "by": "Márk Kálti",
+  "url": "https://commons.wikimedia.org/wiki/File:K%C3%A9pes_kr%C3%B3nika_-_141.oldal_-_A_sz%C3%A9kesfeh%C3%A9rv%C3%A1ri_koron%C3%A1z%C3%B3_bazilika_%C3%A9g%C3%A9se.jpg",
+  "licence": "Public domain"
+ },
+ "playhouse": {
+  "id": "castle-codex-manesse-1",
+  "work": "Codex Manesse",
+  "date": "between 1305 and 1340",
+  "folio": "fol. 43v",
+  "by": "Master of the Codex Manesse (Additional Painter III)",
+  "url": "https://commons.wikimedia.org/wiki/File:Codex_Manesse_43v_-_Graf_Wernher_von_Homberg.jpg",
+  "licence": "Public domain"
+ },
+ "guildhall": {
+  "id": "house-maciejowski-bible-11",
+  "work": "Maciejowski Bible",
+  "date": "c. 1244-1254",
+  "folio": "fol. 39v",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:Maciejowski_Bible_-_Morgan_Library_%26_Museum_MS_M.638,_fol._39v.jpg",
+  "licence": "Public domain"
+ },
+ "bluehall": {
+  "id": "church-maciejowski-bible-7",
+  "work": "Maciejowski Bible",
+  "date": "c. 1244-1254",
+  "folio": "fol. 3r",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:Maciejowski_Bible_-_Morgan_Library_%26_Museum_MS_M.638,_fol._3r.jpg",
+  "licence": "Public domain"
+ },
+ "barracks": {
+  "id": "castle-chronicon-pictum-5",
+  "work": "Chronicon Pictum",
+  "date": "1360",
+  "folio": "",
+  "by": "Anonymus (P. Magister)",
+  "url": "https://commons.wikimedia.org/wiki/File:Magyarok-Bejovetele-ChroniconPictum_(cropped).jpg",
+  "licence": "Public domain"
+ },
+ "school": {
+  "id": "church-maciejowski-bible-1",
+  "work": "Maciejowski Bible",
+  "date": "c. 1244-1254",
+  "folio": "fol. 23r",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:Maciejowski_Bible_-_Morgan_Library_%26_Museum_MS_M.638,_fol._23r.jpg",
+  "licence": "Public domain"
+ },
+ "gatehouse": {
+  "id": "castle-historiated-initials-1",
+  "work": "Historiated initials",
+  "date": "13th century",
+  "folio": "",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:Oblehani.jpg",
+  "licence": "Public domain"
+ },
+ "walltower": {
+  "id": "tower-weltchronik-2",
+  "work": "Weltchronik",
+  "date": "between 1350 and 1375",
+  "folio": "fol. 202v",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:Weltchronik_Fulda_Aa88_202v.jpg",
+  "licence": "Public domain"
+ },
+ "market": {
+  "id": "tower-maciejowski-bible-18",
+  "work": "Maciejowski Bible",
+  "date": "c. 1244-1254",
+  "folio": "fol. 20r",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:Maciejowski_Bible_-_Morgan_Library_%26_Museum_MS_M.638,_fol._20r.jpg",
+  "licence": "Public domain"
+ },
+ "arch1": {
+  "id": "arch-maciejowski-bible-5",
+  "work": "Maciejowski Bible",
+  "date": "c. 1244-1254",
+  "folio": "fol. 19v",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:Maciejowski_Bible_-_Morgan_Library_%26_Museum_MS_M.638,_fol._19v.jpg",
+  "licence": "Public domain"
+ },
+ "arch2": {
+  "id": "arch-maciejowski-bible-6",
+  "work": "Maciejowski Bible",
+  "date": "c. 1244-1254",
+  "folio": "fol. 22r",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:Maciejowski_Bible_-_Morgan_Library_%26_Museum_MS_M.638,_fol._22r.jpg",
+  "licence": "Public domain"
+ },
+ "arch3": {
+  "id": "arch-maciejowski-bible-1",
+  "work": "Maciejowski Bible",
+  "date": "c. 1244-1254",
+  "folio": "fol. 40r",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:Maciejowski_Bible_-_Morgan_Library_%26_Museum_MS_M.638,_fol._40r.jpg",
+  "licence": "Public domain"
+ },
+ "arch4": {
+  "id": "arch-tools-in-art-1",
+  "work": "Tools in art",
+  "date": "between 1305 and 1315",
+  "folio": "",
+  "by": "Meister des Codex Manesse",
+  "url": "https://commons.wikimedia.org/wiki/File:Kraft_von_Toggenburg.jpg",
+  "licence": "Public domain"
+ },
+ "windmill": {
+  "id": "windmill-romance-of-alexander-ms-bodley-2-1",
+  "work": "Romance of Alexander (MS Bodley 264)",
+  "date": "between 1338 and 1344",
+  "folio": "",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:14th_century_post_mill.jpg",
+  "licence": "Public domain"
+ },
+ "well": {
+  "id": "well-catalan-atlas-5",
+  "work": "Catalan Atlas",
+  "date": "1375",
+  "folio": "",
+  "by": "Cresques, Abraham (1325-1387)",
+  "url": "https://commons.wikimedia.org/wiki/File:Atlas_Catalan_BnF_btv1b52509636n_Sheet_3.jpg",
+  "licence": "Public domain"
+ },
+ "c_blue1": {
+  "id": "church-maciejowski-bible-9",
+  "work": "Maciejowski Bible",
+  "date": "c. 1244-1254",
+  "folio": "fol. 3r",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:Maciejowski_Bible_-_Morgan_Library_%26_Museum_MS_M.638,_fol._3r.jpg",
+  "licence": "Public domain"
+ },
+ "c_blue2": {
+  "id": "tower-maciejowski-bible-9",
+  "work": "Maciejowski Bible",
+  "date": "c. 1244-1254",
+  "folio": "fol. 22r",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:Maciejowski_Bible_-_Morgan_Library_%26_Museum_MS_M.638,_fol._22r.jpg",
+  "licence": "Public domain"
+ },
+ "c_blue3": {
+  "id": "tower-maciejowski-bible-22",
+  "work": "Maciejowski Bible",
+  "date": "c. 1244-1254",
+  "folio": "fol. 42r",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:Maciejowski_Bible_-_Morgan_Library_%26_Museum_MS_M.638,_fol._42r.jpg",
+  "licence": "Public domain"
+ },
+ "c_blue4": {
+  "id": "church-maciejowski-bible-3",
+  "work": "Maciejowski Bible",
+  "date": "c. 1244-1254",
+  "folio": "fol. 22v",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:Maciejowski_Bible_-_Morgan_Library_%26_Museum_MS_M.638,_fol._22v.jpg",
+  "licence": "Public domain"
+ },
+ "c_red1": {
+  "id": "tower-maciejowski-bible-10",
+  "work": "Maciejowski Bible",
+  "date": "c. 1244-1254",
+  "folio": "fol. 34v",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:Maciejowski_Bible_-_Morgan_Library_%26_Museum_MS_M.638,_fol._34v.jpg",
+  "licence": "Public domain"
+ },
+ "c_red2": {
+  "id": "tower-codex-manesse-2",
+  "work": "Codex Manesse",
+  "date": "between 1305 and 1340",
+  "folio": "fol. 229v",
+  "by": "Master of the Codex Manesse (Additional Painter I)",
+  "url": "https://commons.wikimedia.org/wiki/File:Codex_Manesse_Der_D%C3%BCring.jpg",
+  "licence": "Public domain"
+ },
+ "c_red3": {
+  "id": "tower-codex-manesse-4",
+  "work": "Codex Manesse",
+  "date": "between 1305 and 1340",
+  "folio": "fol. 226v",
+  "by": "Master of the Codex Manesse (Additional Painter I)",
+  "url": "https://commons.wikimedia.org/wiki/File:Codex_Manesse_Kristan_von_Luppin.jpg",
+  "licence": "Public domain"
+ },
+ "c_red4": {
+  "id": "tower-weltchronik-3",
+  "work": "Weltchronik",
+  "date": "between 1350 and 1375",
+  "folio": "fol. 202v",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:Weltchronik_Fulda_Aa88_202v.jpg",
+  "licence": "Public domain"
+ },
+ "c_tall1": {
+  "id": "house-maciejowski-bible-2",
+  "work": "Maciejowski Bible",
+  "date": "c. 1244-1254",
+  "folio": "fol. 41v",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:Maciejowski_Bible_-_Morgan_Library_%26_Museum_MS_M.638,_fol._41v.jpg",
+  "licence": "Public domain"
+ },
+ "c_tall2": {
+  "id": "house-maciejowski-bible-4",
+  "work": "Maciejowski Bible",
+  "date": "c. 1244-1254",
+  "folio": "fol. 42v",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:Maciejowski_Bible_-_Morgan_Library_%26_Museum_MS_M.638,_fol._42v.jpg",
+  "licence": "Public domain"
+ },
+ "c_wood1": {
+  "id": "house-luttrell-psalter-1",
+  "work": "Luttrell Psalter",
+  "date": "between circa 1325 and circa 1335",
+  "folio": "fol. 181",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:Psalm_103;_a_watermill_-_Luttrell_Psalter_(c.1325-1335),_f.181_-_BL_Add_MS_42130.jpg",
+  "licence": "CC0"
+ },
+ "c_wood2": {
+  "id": "castle-maciejowski-bible-13",
+  "work": "Maciejowski Bible",
+  "date": "c. 1244-1254",
+  "folio": "fol. 11r",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:Maciejowski_Bible_-_Morgan_Library_%26_Museum_MS_M.638,_fol._11r.jpg",
+  "licence": "Public domain"
+ },
+ "c_pale1": {
+  "id": "tower-weltchronik-1",
+  "work": "Weltchronik",
+  "date": "between 1350 and 1375",
+  "folio": "fol. 202v",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:Weltchronik_Fulda_Aa88_202v.jpg",
+  "licence": "Public domain"
+ },
+ "c_pale2": {
+  "id": "castle-arms-and-armour-in-medieval-mini-1",
+  "work": "Arms and armour in medieval miniature",
+  "date": "early 15th century",
+  "folio": "",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:Brabantsche_Yeesten,_KBR,_ms_IV_684,_Plundering_van_Luik_(1212).jpg",
+  "licence": "Public domain"
+ },
+ "c_green1": {
+  "id": "church-chronicon-pictum-1",
+  "work": "Chronicon Pictum",
+  "date": "circa 1360",
+  "folio": "page69",
+  "by": "Márk Kálti",
+  "url": "https://commons.wikimedia.org/wiki/File:Chronicon_Pictum_P069_IV_Henrik_%C3%A9s_Salamon.JPG",
+  "licence": "Public domain"
+ },
+ "c_green2": {
+  "id": "tower-chronicon-pictum-5",
+  "work": "Chronicon Pictum",
+  "date": "circa 1360",
+  "folio": "page36",
+  "by": "Márk Kálti",
+  "url": "https://commons.wikimedia.org/wiki/File:Chronicon_Pictum_P036_Botond_monda.JPG",
+  "licence": "Public domain"
+ },
+ "c_gold1": {
+  "id": "tower-tacuinum-sanitatis-casanatense-4-3",
+  "work": "Tacuinum sanitatis - Casanatense 4182",
+  "date": "14th century",
+  "folio": "",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:32-vento_meridionale,_Taccuino_Sanitatis,_Casanatense_4182..jpg",
+  "licence": "Public domain"
+ },
+ "c_gold2": {
+  "id": "tower-tacuinum-sanitatis-casanatense-4-1",
+  "work": "Tacuinum sanitatis - Casanatense 4182",
+  "date": "14th century",
+  "folio": "",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:22-alimenti,_acqua_dolce,Taccuino_Sanitatis,_Casanatense_418.jpg",
+  "licence": "Public domain"
+ },
+ "c_rose1": {
+  "id": "tower-romance-of-alexander-ms-bodley-2-2",
+  "work": "Romance of Alexander (MS Bodley 264)",
+  "date": "between 1338 and 1344",
+  "folio": "",
+  "by": "Jehan de Grise and his workshop (illuminator)",
+  "url": "https://commons.wikimedia.org/wiki/File:Bodleian_264_f1r.jpg",
+  "licence": "Public domain"
+ },
+ "c_rose2": {
+  "id": "castle-historiated-initials-4",
+  "work": "Historiated initials",
+  "date": "13th century",
+  "folio": "",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:Konstantinopol1204.jpg",
+  "licence": "Public domain"
+ },
+ "c_old1": {
+  "id": "castle-catalan-atlas-1",
+  "work": "Catalan Atlas",
+  "date": "1375",
+  "folio": "",
+  "by": "Cresques, Abraham (1325-1387)",
+  "url": "https://commons.wikimedia.org/wiki/File:Atlas_Catalan_BnF_btv1b52509636n_Sheet_5.jpg",
+  "licence": "Public domain"
+ },
+ "c_old2": {
+  "id": "castle-catalan-atlas-24",
+  "work": "Catalan Atlas",
+  "date": "1375",
+  "folio": "",
+  "by": "Cresques, Abraham (1325-1387)",
+  "url": "https://commons.wikimedia.org/wiki/File:Atlas_Catalan_BnF_btv1b52509636n_Sheet_6.jpg",
+  "licence": "Public domain"
+ },
+ "c_old3": {
+  "id": "church-catalan-atlas-13",
+  "work": "Catalan Atlas",
+  "date": "1375",
+  "folio": "",
+  "by": "Cresques, Abraham (1325-1387)",
+  "url": "https://commons.wikimedia.org/wiki/File:Atlas_Catalan_BnF_btv1b52509636n_Sheet_4.jpg",
+  "licence": "Public domain"
+ },
+ "c_old4": {
+  "id": "tower-catalan-atlas-5",
+  "work": "Catalan Atlas",
+  "date": "1375",
+  "folio": "",
+  "by": "Cresques, Abraham (1325-1387)",
+  "url": "https://commons.wikimedia.org/wiki/File:Atlas_Catalan_BnF_btv1b52509636n_Sheet_4.jpg",
+  "licence": "Public domain"
+ },
+ "stone": {
+  "id": "column-13th-century-manuscript-unidenti-1",
+  "work": "13th-century manuscript (unidentified)",
+  "date": "1271",
+  "folio": "",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:Machsor_of_Worms_10.jpg",
+  "licence": "Public domain"
+ },
+ "stall1": {
+  "id": "table-tacuinum-sanitatis-casanatense-4-4",
+  "work": "Tacuinum sanitatis - Casanatense 4182",
+  "date": "14th century",
+  "folio": "",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:19-alimenti,vino_bianco,Taccuino_Sanitatis,_Casanatense_4182.jpg",
+  "licence": "Public domain"
+ },
+ "stall2": {
+  "id": "table-tacuinum-sanitatis-casanatense-4-1",
+  "work": "Tacuinum sanitatis - Casanatense 4182",
+  "date": "14th century",
+  "folio": "",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:20-alimenti,_vino_rosso,Taccuino_Sanitatis,_Casanatense_4182.jpg",
+  "licence": "Public domain"
+ },
+ "b1": {
+  "id": "banner-codex-manesse-20",
+  "work": "Codex Manesse",
+  "date": "between 1305 and 1315",
+  "folio": "",
+  "by": "Meister des Codex Manesse",
+  "url": "https://commons.wikimedia.org/wiki/File:CodexManesseFol018rJohnIBrabant.jpg",
+  "licence": "Public domain"
+ },
+ "b2": {
+  "id": "banner-codex-manesse-24",
+  "work": "Codex Manesse",
+  "date": "between 1305 and 1315",
+  "folio": "fol. 054r",
+  "by": "Meister des Codex Manesse",
+  "url": "https://commons.wikimedia.org/wiki/File:Codex_Manesse_Folio_054r_Rudolf_von_Rotenburg.jpg",
+  "licence": "Public domain"
+ },
+ "b3": {
+  "id": "banner-aberdeen-bestiary-1",
+  "work": "Aberdeen Bestiary",
+  "date": "12th century",
+  "folio": "fol. 81r",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:%D0%98%D1%81%D0%B8%D0%B4%D0%BE%D1%80._%D0%9C%D0%B8%D0%BD%D0%B8%D0%B0%D1%82%D1%8E%D1%80%D0%B0_%D0%B8%D0%B7_%D0%90%D0%B1%D0%B5%D1%80%D0%B4%D0%B8%D0%BD%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%B1%D0%B5%D1%81%D1%82%D0%B8%D0%B0%D1%80%D0%B8%D1%8F.png",
+  "licence": "Public domain"
+ },
+ "b4": {
+  "id": "banner-codex-manesse-22",
+  "work": "Codex Manesse",
+  "date": "between 1305 and 1340",
+  "folio": "fol. 43v",
+  "by": "Master of the Codex Manesse (Additional Painter III)",
+  "url": "https://commons.wikimedia.org/wiki/File:Codex_Manesse_43v_-_Graf_Wernher_von_Homberg.jpg",
+  "licence": "Public domain"
+ },
+ "b5": {
+  "id": "banner-aberdeen-bestiary-2",
+  "work": "Aberdeen Bestiary",
+  "date": "12th century",
+  "folio": "fol. 5r",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:AberdeenBestiaryFolio005rAdamNamesAnimalsDetail.jpg",
+  "licence": "Public domain"
+ },
+ "s1": {
+  "id": "shield-codex-manesse-45",
+  "work": "Codex Manesse",
+  "date": "between 1305 and 1315",
+  "folio": "fol. 204r",
+  "by": "Meister des Codex Manesse",
+  "url": "https://commons.wikimedia.org/wiki/File:Codex_Manesse_204r_Von_Scharpfenberg.jpg",
+  "licence": "Public domain"
+ },
+ "s2": {
+  "id": "shield-codex-manesse-47",
+  "work": "Codex Manesse",
+  "date": "between 1305 and 1315",
+  "folio": "fol. 164v",
+  "by": "Meister des Codex Manesse",
+  "url": "https://commons.wikimedia.org/wiki/File:Codex_Manesse_Folio_164v_Leuthold_von_Seven.jpg",
+  "licence": "Public domain"
+ },
+ "s3": {
+  "id": "shield-codex-manesse-28",
+  "work": "Codex Manesse",
+  "date": "between 1305 and 1315",
+  "folio": "fol. 257v",
+  "by": "Meister des Codex Manesse",
+  "url": "https://commons.wikimedia.org/wiki/File:Codex_Manesse_von_Stadegge_257v.jpg",
+  "licence": "Public domain"
+ },
+ "s4": {
+  "id": "shield-codex-manesse-21",
+  "work": "Codex Manesse",
+  "date": "between 1305 and 1315",
+  "folio": "fol. 32v",
+  "by": "Meister des Codex Manesse",
+  "url": "https://commons.wikimedia.org/wiki/File:Codex_Manesse_Gottfried_von_Neifen.jpg",
+  "licence": "Public domain"
+ },
+ "s5": {
+  "id": "shield-codex-manesse-68",
+  "work": "Codex Manesse",
+  "date": "between 1305 and 1315",
+  "folio": "fol. 115r",
+  "by": "Meister des Codex Manesse",
+  "url": "https://commons.wikimedia.org/wiki/File:Codex_Manesse_Burggraf_von_Lienz.jpg",
+  "licence": "Public domain"
+ },
+ "s6": {
+  "id": "shield-codex-manesse-24",
+  "work": "Codex Manesse",
+  "date": "between 1305 and 1315",
+  "folio": "fol. 248v",
+  "by": "Meister des Codex Manesse",
+  "url": "https://commons.wikimedia.org/wiki/File:Codex_Manesse_248v_Von_Raute.jpg",
+  "licence": "Public domain"
+ },
+ "s7": {
+  "id": "shield-codex-manesse-64",
+  "work": "Codex Manesse",
+  "date": "between 1305 and 1315",
+  "folio": "fol. 183v",
+  "by": "Meister des Codex Manesse",
+  "url": "https://commons.wikimedia.org/wiki/File:Wachsmut_v._M%C3%BChlhausen_183v.jpg",
+  "licence": "Public domain"
+ },
+ "s8": {
+  "id": "shield-codex-manesse-71",
+  "work": "Codex Manesse",
+  "date": "between 1305 and 1315",
+  "folio": "fol. 313r",
+  "by": "Meister des Codex Manesse",
+  "url": "https://commons.wikimedia.org/wiki/File:Codex_Manesse_313r_Hawart.jpg",
+  "licence": "Public domain"
+ },
+ "book": {
+  "id": "shield-codex-manesse-34",
+  "work": "Codex Manesse",
+  "date": "between 1305 and 1315",
+  "folio": "fol. 271r",
+  "by": "Meister des Codex Manesse",
+  "url": "https://commons.wikimedia.org/wiki/File:Codex_Manesse_271r_Von_Buchheim.jpg",
+  "licence": "Public domain"
+ },
+ "i_s": {
+  "id": "initial-letter-codex-of-the-musicians-4",
+  "work": "Codex of the musicians",
+  "date": "circa 1280 A.D.",
+  "folio": "fol. 286r",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:Anafil_players,_Cantigas_de_Santa_Maria,_Bl-2_286R_cropped_with_music.jpg",
+  "licence": "Public domain"
+ },
+ "i_a": {
+  "id": "initial-letter-aberdeen-bestiary-16",
+  "work": "Aberdeen Bestiary",
+  "date": "12th century",
+  "folio": "fol. 28v",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:%D0%91%D1%83%D0%BA%D0%B2%D0%B8%D1%86%D0%B0_A._%D0%9C%D0%B8%D0%BD%D0%B8%D0%B0%D1%82%D1%8E%D1%80%D0%B0_%D0%B8%D0%B7_%D0%90%D0%B1%D0%B5%D1%80%D0%B4%D0%B8%D0%BD%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%B1%D0%B5%D1%81%D1%82%D0%B8%D0%B0%D1%80%D0%B8%D1%8F.png",
+  "licence": "Public domain"
+ },
+ "i_f": {
+  "id": "initial-letter-a-phoenix-2",
+  "work": "A Phoenix",
+  "date": "fourth quarter of 13th century (after 1277)",
+  "folio": "",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:A_Phoenix_-_Google_Art_Project.jpg",
+  "licence": "Public domain"
+ },
+ "i_l": {
+  "id": "initial-letter-codex-of-the-musicians-2",
+  "work": "Codex of the musicians",
+  "date": "circa 1280 A.D.",
+  "folio": "fol. 162r",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:Cantigas_de_Santa_Mar%C3%ADa,_Codex_of_the_musicians,_B-I-2_162R_lute,_rebab,_musical_notation.jpg",
+  "licence": "Public domain"
+ },
+ "i_d": {
+  "id": "initial-letter-a-night-heron-3",
+  "work": "A Night Heron",
+  "date": "fourth quarter of 13th century (after 1277)",
+  "folio": "",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:A_Night_Heron_-_Google_Art_Project_(6804794).jpg",
+  "licence": "Public domain"
+ },
+ "i_t": {
+  "id": "initial-letter-14th-century-manuscript-unidenti-2",
+  "work": "14th-century manuscript (unidentified)",
+  "date": "circa 1360",
+  "folio": "",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:Frammento_di_libro_liturgico_domenicano_con_lettera_O_e_annunciazione,_colonia_1300-10_ca.jpg",
+  "licence": "Public domain"
+ },
+ "i_p": {
+  "id": "initial-letter-initial-e-an-equestrian-duel-bet-2",
+  "work": "Initial E: An Equestrian Duel Between a Creditor and a Debtor",
+  "date": "about 1290 - 1310",
+  "folio": "",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:Initial_E-_An_Equestrian_Duel_Between_a_Creditor_and_a_Debtor_-_Google_Art_Project.jpg",
+  "licence": "Public domain"
+ },
+ "i_h": {
+  "id": "initial-letter-a-hoopoe-1",
+  "work": "A Hoopoe",
+  "date": "fourth quarter of 13th century (after 1277)",
+  "folio": "",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:A_Hoopoe_-_Google_Art_Project.jpg",
+  "licence": "Public domain"
+ },
+ "i_e": {
+  "id": "initial-letter-an-elephant-carrying-three-soldi-1",
+  "work": "An Elephant Carrying Three Soldiers",
+  "date": "fourth quarter of 13th century (after 1277)",
+  "folio": "",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:An_Elephant_Carrying_Three_Soldiers_-_Google_Art_Project.jpg",
+  "licence": "Public domain"
+ },
+ "o_knot": {
+  "id": "initial-letter-aberdeen-bestiary-22",
+  "work": "Aberdeen Bestiary",
+  "date": "12th century",
+  "folio": "fol. 80v",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:%D0%91%D1%83%D0%BA%D0%B2%D0%B8%D1%86%D0%B0_N._%D0%9C%D0%B8%D0%BD%D0%B8%D0%B0%D1%82%D1%8E%D1%80%D0%B0_%D0%B8%D0%B7_%D0%90%D0%B1%D0%B5%D1%80%D0%B4%D0%B8%D0%BD%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%B1%D0%B5%D1%81%D1%82%D0%B8%D0%B0%D1%80%D0%B8%D1%8F.png",
+  "licence": "Public domain"
+ },
+ "o_crest": {
+  "id": "initial-letter-aberdeen-bestiary-21",
+  "work": "Aberdeen Bestiary",
+  "date": "12th century",
+  "folio": "fol. 35r",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:%D0%9F%D0%B5%D0%BB%D0%B8%D0%BA%D0%B0%D0%BD%D1%8B._%D0%9C%D0%B8%D0%BD%D0%B8%D0%B0%D1%82%D1%8E%D1%80%D0%B0_%D0%B8%D0%B7_%D0%90%D0%B1%D0%B5%D1%80%D0%B4%D0%B8%D0%BD%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%B1%D0%B5%D1%81%D1%82%D0%B8%D0%B0%D1%80%D0%B8%D1%8F.png",
+  "licence": "Public domain"
+ },
+ "o_flourish": {
+  "id": "initial-letter-luttrell-psalter-9",
+  "work": "Luttrell Psalter",
+  "date": "between circa 1325 and circa 1335",
+  "folio": "fol. 181",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:Psalm_103;_a_watermill_-_Luttrell_Psalter_(c.1325-1335),_f.181_-_BL_Add_MS_42130.jpg",
+  "licence": "CC0"
+ },
+ "o_leaf": {
+  "id": "leaf-aberdeen-bestiary-5",
+  "work": "Aberdeen Bestiary",
+  "date": "12th century",
+  "folio": "fol. 21v",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:%D0%94%D0%B8%D0%BA%D0%B8%D0%B5_%D0%BA%D0%B0%D0%B1%D0%B0%D0%BD%D1%8B._%D0%9C%D0%B8%D0%BD%D0%B8%D0%B0%D1%82%D1%8E%D1%80%D0%B0_%D0%B8%D0%B7_%D0%90%D0%B1%D0%B5%D1%80%D0%B4%D0%B8%D0%BD%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%B1%D0%B5%D1%81%D1%82%D0%B8%D0%B0%D1%80%D0%B8%D1%8F.png",
+  "licence": "Public domain"
+ },
+ "o_vine": {
+  "id": "leaf-aberdeen-bestiary-2",
+  "work": "Aberdeen Bestiary",
+  "date": "12th century",
+  "folio": "fol. 47r",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:%D0%9F%D0%BE%D0%BF%D1%83%D0%B3%D0%B0%D0%B9._%D0%9C%D0%B8%D0%BD%D0%B8%D0%B0%D1%82%D1%8E%D1%80%D0%B0_%D0%B8%D0%B7_%D0%90%D0%B1%D0%B5%D1%80%D0%B4%D0%B8%D0%BD%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%B1%D0%B5%D1%81%D1%82%D0%B8%D0%B0%D1%80%D0%B8%D1%8F.png",
+  "licence": "Public domain"
+ },
+ "o_acanthus": {
+  "id": "leaf-antiphonary-cod-cor-1-folio-102-1",
+  "work": "Antiphonary (Cod. Cor. 1, folio 102)",
+  "date": "1396",
+  "folio": "fol. 102",
+  "by": "Lorenzo Monaco",
+  "url": "https://commons.wikimedia.org/wiki/File:Lorenzo_Monaco_-_Antiphonary_(Cod._Cor._1,_folio_102)_-_WGA13614.jpg",
+  "licence": "Public domain"
+ },
+ "f_blue": {
+  "id": "ornamental-frame-bestiaries-5",
+  "work": "Bestiaries",
+  "date": "circa 1280",
+  "folio": "fol. 117r",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:A_Man_Without_Knowledge_of_Fire;_A_Man_Riding_a_Crocodile;_A_Centaur;_Sanrus_-_Google_Art_Project.jpg",
+  "licence": "Public domain"
+ },
+ "f_stripe": {
+  "id": "ornamental-frame-codex-manesse-12",
+  "work": "Codex Manesse",
+  "date": "between 1305 and 1315",
+  "folio": "fol. 120v",
+  "by": "Meister des Codex Manesse",
+  "url": "https://commons.wikimedia.org/wiki/File:Codex_Manesse_Meinloh_von_Sevelingen.jpg",
+  "licence": "Public domain"
+ },
+ "f_gold": {
+  "id": "ornamental-frame-bestiaries-8",
+  "work": "Bestiaries",
+  "date": "circa 1280",
+  "folio": "fol. 117r",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:Praesillus;_A_Hairy_Woman_of_the_Island_of_Gorgade;_A_Scorpion_-_Google_Art_Project.jpg",
+  "licence": "Public domain"
+ },
+ "f_braid": {
+  "id": "ornamental-frame-aberdeen-bestiary-85",
+  "work": "Aberdeen Bestiary",
+  "date": "12th century",
+  "folio": "fol. 26r",
+  "by": "Unknown artist",
+  "url": "https://commons.wikimedia.org/wiki/File:%D0%93%D0%BE%D0%BB%D1%83%D0%B1%D1%8C_%D0%B8_%D1%81%D0%BE%D0%BA%D0%BE%D0%BB._%D0%9C%D0%B8%D0%BD%D0%B8%D0%B0%D1%82%D1%8E%D1%80%D0%B0_%D0%B8%D0%B7_%D0%90%D0%B1%D0%B5%D1%80%D0%B4%D0%B8%D0%BD%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%B1%D0%B5%D1%81%D1%82%D0%B8%D0%B0%D1%80%D0%B8%D1%8F.png",
+  "licence": "Public domain"
+ },
+ "f_red": {
+  "id": "ornamental-frame-codex-manesse-16",
+  "work": "Codex Manesse",
+  "date": "between 1305 and 1315",
+  "folio": "fol. 160v",
+  "by": "Meister des Codex Manesse",
+  "url": "https://commons.wikimedia.org/wiki/File:Codex_Manesse_160v_Wachsmut_von_K%C3%BCnzingen.jpg",
+  "licence": "Public domain"
  }
 }
