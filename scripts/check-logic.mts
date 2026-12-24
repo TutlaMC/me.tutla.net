@@ -1,6 +1,5 @@
 // Run: node scripts/check-logic.mts   The toy script and the texts read from other pages.
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
 import { ScriptError, parse, run } from "../src/game/script.ts";
 const prog = (b: string) => `on event_message\n${b}\nend`;
 assert.deepEqual(run(parse(prog('if message is "hi"\nsend "yo {message}"\nelse\nbow\nend')), "HI"), [{ do: "say", text: "yo HI" }]);
@@ -24,10 +23,3 @@ for (const none of ["", "# Only a title", "| a | b |\n|---|---|", "```\ncode\n``
 assert.ok(tidy("One sentence here. ".repeat(40)).length <= 280); assert.equal(tidy(null), ""); assert.equal(tidy("x".repeat(900)), "");
 assert.deepEqual(studioWords("## Projects\n\n- **Twoice** *(Linux Exclusive)* — Linux Audio. A voice changer. For Linux [Wiki](w)\n- **CTML** — UI. Screens. [GitHub](g) · [Wiki](w)\n\n## Studio Timeline\n- **No** — a. b"), { Twoice: "A voice changer. For Linux", CTML: "Screens." });
 console.log("descriptions ok");
-
-// Every song needs something to play.
-const { SONGS, appleId } = await import("../src/data/songs.ts");
-for (const s of SONGS) assert.ok(s.file ? existsSync(new URL(`../public${s.file}`, import.meta.url)) : appleId(s.apple), `${s.title} has neither a file nor a usable Apple Music link`);
-for (const l of ["https://music.apple.com/us/album/x/1?i=22", "https://music.apple.com/us/album/x/1?uo=4&i=22", "https://music.apple.com/us/song/x/22", "https://music.apple.com/us/song/22"]) assert.deepEqual(appleId(l), { shop: "us", id: "22" });
-for (const l of ["", "https://evil.example/us/song/22", "https://music.apple.com/us/album/x/1"]) assert.equal(appleId(l), null);
-console.log("songs ok");

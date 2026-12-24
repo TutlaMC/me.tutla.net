@@ -11,7 +11,6 @@ export function proxy(request: NextRequest) {
     "style-src-attr 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self'",
-    "media-src 'self' https://audio-ssl.itunes.apple.com", // song previews
     `connect-src 'self'${dev ? " ws:" : ""}`,
     "manifest-src 'self'",
     "base-uri 'none'",

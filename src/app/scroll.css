@@ -78,14 +78,6 @@ body:has(.scroll){background:var(--vellum);color:var(--ink)}html:has(.scroll){ba
 .works{columns:2;column-gap:3rem;margin-top:.6rem}.works li{break-inside:avoid;padding:.75rem 0;border-bottom:1px dotted #7d5a3188}.works h4{margin:0;font-size:1.15rem;line-height:1.25}.works h4 small{font:italic .9rem var(--body),serif;color:var(--ink2);margin-left:.5rem}.works li p{line-height:1.38}
 .to{display:flex;flex-wrap:wrap;gap:0 1.3rem}.to a{font-weight:600;min-height:44px;min-width:44px;display:flex;align-items:center;text-underline-offset:4px}
 
-/* Music: one cloud at the edge of the screen. Pushed out, a tip of it stays to pull it back by. */
-.music{position:fixed;z-index:7;right:max(10px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:244px;height:160px;pointer-events:none;color:var(--ink);transition:transform .7s var(--ease)}@keyframes bob{to{transform:translateY(6px)}}
-.music.out{transform:translateX(calc(100% - 46px))}.music>img{display:block;width:100%;height:100%;animation:bob 5s ease-in-out infinite alternate;filter:drop-shadow(0 6px 8px #0005);transition:filter .4s}.music.on>img{filter:drop-shadow(0 0 3px #e8a91c) drop-shadow(0 0 11px #ffd257)}
-.tune{position:absolute;inset:0;transition:opacity .3s}.out .tune{opacity:0}.tune a{position:absolute;left:17%;right:17%;top:36%;color:inherit;text-decoration:none;pointer-events:auto;translate:0 -50%;display:grid;justify-items:center;text-align:center;line-height:1.12;text-shadow:0 0 5px #fff8e2,0 0 5px #fff8e2,0 0 9px #fff8e2}.tune a>*{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tune b{font-size:1.12rem}.tune span{font-size:.92rem}.tune small{font-size:.8rem;text-decoration:underline}
-.tune div{position:absolute;left:0;right:0;bottom:13%;display:flex;justify-content:center;gap:.6rem}.music button{pointer-events:auto;display:grid;place-items:center;width:44px;height:44px;padding:0;border:2px solid #fff1c4;border-radius:50%;background:var(--rubric);color:#fff6dc;cursor:pointer;box-shadow:0 2px 5px #0006}.music button:hover{background:var(--ink)}.music svg{width:18px;height:18px;fill:currentColor}
-.music .push{position:absolute;right:0;top:40%;background:var(--lapis)}.music.out .push{right:auto;left:1px;top:36%}
-@media(prefers-reduced-motion:reduce){.music,.music>img{animation:none;transition:none}}
-
 /* Story: a frieze under an evening sky, carried past sideways while the page holds still */
 .scroll .leaf-story{background:linear-gradient(#241a36,#33203a 20%,#7c372e 75%,#9a4a2b);color:#fbf1d6}
 .scene{max-width:1180px;margin:0 auto}
@@ -119,6 +111,6 @@ body:has(.scroll){background:var(--vellum);color:var(--ink)}html:has(.scroll){ba
 }
 @media(max-width:560px){.roundels{grid-template-columns:1fr}.banners li{padding-inline:.7rem}.banners img{height:84px}.banners{gap:.7rem}.mun li{flex-direction:column;gap:.6rem}.hero .actions .btn,.hero .actions .bar{flex:1 1 100%}}
 @media(max-width:380px){.banners{grid-template-columns:1fr}}
-@media(scripting:none){.bar,.creature,.music{display:none!important}}
-@media print{.folded[hidden]{display:block!important}.room,.creature,.scroll nav,.scroll .btn,.vine,.filters,.music,.skyline{display:none!important}.scroll section[id]{background:none!important;color:#000!important;padding:1rem 0}.ward[data-off]{display:block}.scroll h3,.scroll dt,.scroll .value,.scroll .year{color:#000!important}.banners li{background:none!important;color:#000;clip-path:none;border:1px solid #000;padding-bottom:1rem;animation:none}.spread{grid-template-columns:180px 1fr;break-inside:avoid}.scroll li,.scroll article{break-inside:avoid}}
+@media(scripting:none){.bar,.creature{display:none!important}}
+@media print{.folded[hidden]{display:block!important}.room,.creature,.scroll nav,.scroll .btn,.vine,.filters,.skyline{display:none!important}.scroll section[id]{background:none!important;color:#000!important;padding:1rem 0}.ward[data-off]{display:block}.scroll h3,.scroll dt,.scroll .value,.scroll .year{color:#000!important}.banners li{background:none!important;color:#000;clip-path:none;border:1px solid #000;padding-bottom:1rem;animation:none}.spread{grid-template-columns:180px 1fr;break-inside:avoid}.scroll li,.scroll article{break-inside:avoid}}
 @media(min-width:1700px){.vine.left{left:calc(50% - 820px)}.vine.right{right:calc(50% - 820px)}}

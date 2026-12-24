@@ -12,7 +12,7 @@ export default function Book({ stats }: RoomProps) {
   const [turned, setTurned] = useState(0);
   const live = PROJECTS.filter((p) => !p.status).length;
   const pages: ReactNode[] = [
-    <div key="0" className="cover"><Cut name="r_shield" h={120} /><h3>The Book of the Keeper</h3><p>Turn the page</p></div>,
+    <div key="0" className="cover"><Cut name="r_shield" h={120} /><h3>A Book of Magnum Opus</h3><p>A little summary</p></div>,
     <><h3><span className="cap">I</span> am TutlaMC</h3><p>{INTRO.who}</p><Cut name="p_keeper" h={170} className="fig" /></>,
     <><h3>What I build</h3><p>{INTRO.what}</p><p>There are {live} working projects in this scroll, and a few archived ones.</p><Cut name="p_smith" h={120} className="fig" /></>,
     <><h3>By the numbers</h3><dl className="tally">{NUMBERS.map((q) => <div key={q.label}><dt>{q.value(stats)}</dt><dd>{q.label}</dd></div>)}</dl></>,

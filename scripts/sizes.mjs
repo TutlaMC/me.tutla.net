@@ -16,7 +16,7 @@ const check = async (name) => { seen++; for (const m of await p.evaluate(() => {
     const r = e.getBoundingClientRect(); if (!r.width) continue; if (e.tagName === "A" && getComputedStyle(e).display === "inline") continue; // a link in a sentence
     const n = (e.getAttribute("aria-label") || e.textContent || e.type).trim().slice(0, 24);
     if (r.height < 43.5 && !(e.tagName === "A" && e.closest("p.meta, footer"))) out.push(`"${n}" (${e.closest("[class]")?.className}) is ${r.width | 0}x${r.height | 0}`);
-    const cx = r.left + r.width / 2, cy = r.top + r.height / 2, top = cx > 0 && cy > 0 && cx < innerWidth && cy < innerHeight && document.elementFromPoint(cx, cy); if (top && !e.contains(top) && !top.contains(e) && !top.closest(".scroll nav, .music")) out.push(`"${n}" is covered by ${top.className || top.tagName}`);
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2, top = cx > 0 && cy > 0 && cx < innerWidth && cy < innerHeight && document.elementFromPoint(cx, cy); if (top && !e.contains(top) && !top.contains(e) && !top.closest(".scroll nav")) out.push(`"${n}" is covered by ${top.className || top.tagName}`);
     if (r.width < 43.5) out.push(`"${n}" (${e.closest("[class]")?.className}) is ${r.width | 0}x${r.height | 0}`);
   } return out; })) bad.add(`${name}: ${m}`); };
 await p.goto(url); await p.waitForTimeout(700);
