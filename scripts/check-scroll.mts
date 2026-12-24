@@ -28,5 +28,7 @@ assert.deepEqual(want.filter((w) => !text.includes(flat(w))), [], "missing from 
 for (const u of [...D.PROJECTS.flatMap((p: any) => [p.url, p.repo, p.wiki]), ...D.CONTACT.map((c: any) => c.url)].filter(Boolean)) assert.ok(html.includes(u.replace(/&/g, "&amp;")), `the scroll does not link to ${u}`);
 const part = (id: string) => html.slice(html.indexOf(`<section id="${id}"`)).split('<section id="')[1], listed = [...(part("work") + part("projects")).matchAll(/<h[34]>([^<]+)/g)].map((m) => m[1].replace(/&amp;/g, "&"));
 for (const p of D.PROJECTS) assert.ok(D.REGIONS.some((r: any) => r.ward && r.id === p.region), `${p.id} has no district`);
-for (const p of D.PROJECTS) assert.equal(listed.filter((n) => n === p.name).length, 1, `${p.name} should be in the scroll's project lists exactly once`);
+// Finest works are not repeated in the directory, unless their quarter would otherwise be empty.
+const names = (h: string) => [...h.matchAll(/<h[34]>([^<]+)/g)].map((m) => m[1].replace(/&amp;/g, "&")), best = names(part("work"));
+for (const p of D.PROJECTS) assert.equal(listed.filter((n) => n === p.name).length, D.PROJECTS.every((q: any) => q.region !== p.region || best.includes(q.name)) ? 2 : 1, `${p.name} is in the scroll's project lists the wrong number of times`);
 console.log(`scroll ok: ${want.length} texts and every link`);

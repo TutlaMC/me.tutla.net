@@ -84,7 +84,7 @@ export default async function Scroll() {
 
       <section id="projects" className="leaf-projects"><div className="wrap">
         <Illuminated word="Directory of works" initial="i_d">Picture all my projects as a medieval city. Every category a project can have has its own quarter, and every project is a building inside.</Illuminated>
-        <Directory groups={wards.map((r) => { const mine = others(r.id); return { id: r.id, name: r.kind, count: mine.length, body: <><header><Pic name={r.art} /><h3>{r.name}</h3><Bar id={r.id} /></header><Room id={r.id}><ul className="works">{mine.map((p) => <li key={p.id}><h4>{p.name}{p.status && <small>{{ ruin: "offline", fork: "fork", retired: "retired" }[p.status]}</small>}</h4><p>{describe(p, stats)}</p><p className="meta">{facts(p, stats)}</p><To p={p} /></li>)}</ul>{!mine.length && <p className="works">{inRegion(r.id).map((p) => p.name).join(" and ")} stands here so far, and has a page of its own among the finest work above.</p>}</Room></> }; })} />
+        <Directory groups={wards.map((r) => { const rest = others(r.id), mine = rest.length ? rest : inRegion(r.id); return { id: r.id, name: r.kind, count: mine.length, body: <><header><Pic name={r.art} /><h3>{r.name}</h3><Bar id={r.id} /></header><Room id={r.id}><ul className="works">{mine.map((p) => <li key={p.id}><h4>{p.name}{p.status && <small>{{ ruin: "offline", fork: "fork", retired: "retired" }[p.status]}</small>}</h4><p>{describe(p, stats)}</p><p className="meta">{facts(p, stats)}</p><To p={p} /></li>)}</ul></Room></> }; })} />
       </div><Creature id="hare" side="left" /></section>
 
       <section id="story" className="leaf-story">
