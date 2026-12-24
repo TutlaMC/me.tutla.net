@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import ART from "@/data/art.json";
-import { ACCOLADES, CONTACT, COURSES, CRAFTS, EMAIL, INTRO, MUNS, NUMBERS, PROJECTS, REGIONS, SKILL_ROLL, STATUS, inRegion, type Project, type Stats } from "@/data/realm";
+import { ACCOLADES, CONTACT, COURSES, CRAFTS, EMAIL, INTRO, MUNS, NUMBERS, PROJECTS, REGIONS, SKILL_ROLL, inRegion, type Project, type Stats } from "@/data/realm";
 import { describe } from "@/data/words";
 import { picUrl } from "@/data/pic";
 import { getStats } from "@/lib/stats";
@@ -25,7 +25,7 @@ function Illuminated({ word, initial, children }: { word: string; initial: strin
 }
 const facts = (p: Project, s: Stats) => [p.kind, p.modrinth && s.modrinth[p.modrinth] ? `${s.modrinth[p.modrinth].toLocaleString("en-GB")} downloads` : "", p.tech.join(", ")].filter(Boolean).join(" · ");
 function To({ p, btn }: { p: Project; btn?: boolean }) {
-  const l = ([[p.modrinth ? "Modrinth" : "Visit", p.url], [p.status === "ruin" ? "Old source" : "Source", p.repo], ["Wiki", p.wiki]] as const).filter((q) => q[1]);
+  const l = ([[p.modrinth ? "Modrinth" : "Visit", p.url], ["Source", p.repo], ["Wiki", p.wiki]] as const).filter((q) => q[1]);
   return l.length ? <p className={btn ? "links" : "to"}>{l.map(([n, u], i) => <a key={n} href={u} className={btn ? `btn${i ? " ghost" : ""}` : undefined}>{n}<span className="sr"> for {p.name}</span></a>)}</p> : null;
 }
 /** Won against other people, so it goes in front. The rest of the list follows. */
@@ -84,7 +84,7 @@ export default async function Scroll() {
 
       <section id="projects" className="leaf-projects"><div className="wrap">
         <Illuminated word="Directory of works" initial="i_d">Picture all my projects as a medieval city. Every category a project can have has its own quarter, and every project is a building inside.</Illuminated>
-        <Directory groups={wards.map((r) => { const rest = others(r.id), mine = rest.length ? rest : inRegion(r.id); return { id: r.id, name: r.kind, count: mine.length, body: <><header><Pic name={r.art} /><h3>{r.name}</h3><Bar id={r.id} /></header><Room id={r.id}><ul className="works">{mine.map((p) => <li key={p.id}><h4>{p.name}{p.status && <small>{STATUS[p.status]}</small>}</h4><p>{describe(p, stats)}</p><p className="meta">{facts(p, stats)}</p><To p={p} /></li>)}</ul></Room></> }; })} />
+        <Directory groups={wards.map((r) => { const rest = others(r.id), mine = rest.length ? rest : inRegion(r.id); return { id: r.id, name: r.kind, count: mine.length, body: <><header><Pic name={r.art} /><h3>{r.name}</h3><Bar id={r.id} /></header><Room id={r.id}><ul className="works">{mine.map((p) => <li key={p.id}><h4>{p.name}{p.status && <small>{{ ruin: "offline", fork: "fork", retired: "retired" }[p.status]}</small>}</h4><p>{describe(p, stats)}</p><p className="meta">{facts(p, stats)}</p><To p={p} /></li>)}</ul></Room></> }; })} />
       </div><Creature id="hare" side="left" /></section>
 
       <section id="story" className="leaf-story">
@@ -96,7 +96,7 @@ export default async function Scroll() {
         <Illuminated word="Post a letter" initial="i_p" />
         <Bar id="ravens" />
         <Room id="ravens"><ul className="posts">{CONTACT.map((c) => <li key={c.name}><a href={c.url}><Pic name="bird" /><span><b>{c.name}</b><small>{c.note}</small></span></a></li>)}</ul></Room>
-        <footer><Pic name="o_flourish" /><p>Thank you for reading. The art comes from medieval manuscripts, see the <Link href="/credits">credits</Link>.</p></footer>
+        <footer><Pic name="o_flourish" /><p>Well thanks for bothering. <i>Magnum opus</i> to <Link href="/credits">whoever deserves it</Link>.</p></footer>
       </div></section>
     </main></Halls>
   );

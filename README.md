@@ -16,7 +16,6 @@ npm run build && npm start
 | `MUNS`, `SERVICE`, `COURSES`, `SKILL_ROLL` in that file | Model UN record, staff experience, courses and skills. Add an entry and every page shows it |
 | `src/app/page.tsx` | The scroll, as it looks with everything closed |
 | `src/ui/halls.tsx` | What opens where: sections, games, their buttons and links (`/#square-open`, `/#play-stage`) and the Back button |
-| `src/data/corrections.ts` | Spelling fixes for texts read from GitHub, Modrinth and tutla.net |
 | `src/ui/Story.tsx` | The story: scrolling down carries it sideways until it ends |
 | `src/ui/rooms/`, `src/ui/games/` | The opened sections and the games. Loaded only when opened |
 | `src/game/` | The toy script and the 3D hall |

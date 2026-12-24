@@ -1,7 +1,6 @@
-import { correct } from "./corrections.ts";
 import type { Project, Stats } from "./realm";
 /** What each project says about itself. The text comes from GitHub, Modrinth and tutla.net; `desc` in realm.ts is the saved copy. */
-export const describe = (p: Project, s: Stats) => correct((p.words !== "own" && s.words[p.id]) || p.desc);
+export const describe = (p: Project, s: Stats) => s.words[p.id] ?? p.desc;
 
 const plain = (s: string) => s.replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/(\*\*|__|`)/g, "").replace(/\s+/g, " ").trim();
 /** Whole sentences only, as many as fit, and always at least the first. */

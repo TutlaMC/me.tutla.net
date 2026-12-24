@@ -1,6 +1,5 @@
 import "server-only";
 import { PROJECTS, type Stats } from "@/data/realm";
-import { correct } from "@/data/corrections";
 import { readmeIntro, studioWords, tidy } from "@/data/words";
 import { SAVED_STORY, STORY_URL, parseStory } from "@/data/story";
 
@@ -51,6 +50,5 @@ export async function getStats(): Promise<Stats> {
     const page = pages[readmes.indexOf(p)], words = (p.words === "studio" && list[p.name]) || about[slug(p)] || (page?.status === "fulfilled" && readmeIntro(page.value)) || (p.words !== "readme" && summary[p.modrinth ?? ""]);
     if (words) out.words[p.id] = words;
   }
-  out.story = out.story.map((m) => ({ year: correct(m.year), title: correct(m.title), desc: correct(m.desc) }));
   return out;
 }
