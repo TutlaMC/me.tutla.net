@@ -44,6 +44,7 @@ export default function Relay({ stats, onProject }: ToyProps) {
       <p className="call" role="status">{call}</p>
       <div className="links center">{running ? <button className="btn big" onPointerDown={press} onKeyDown={(e) => { if (e.key === "Enter" && !e.repeat) press(); }}>Pass it on<kbd className="after">Space</kbd></button> : <button className="btn big" onClick={start}>{marks.length ? "Send it again" : "Send the messenger"}</button>}</div>
       <Shelf title="In this quarter" items={inRegion("discord")} stats={stats} onProject={onProject} />
+      <p className="quiet">Tusk and TuskCord stand at the other end of the street, in the Tusan Quarter.</p>
     </>
   );
 }

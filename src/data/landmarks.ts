@@ -17,7 +17,7 @@ function along(pts: [number, number][], i: number, n: number, off: number): [num
 }
 const row = (x0: number, z0: number, x1: number, z1: number, i: number, n: number): [number, number] => [x0 + (x1 - x0) * at(i, n), z0 + (z1 - z0) * at(i, n)];
 const spot = ([x, z]: [number, number]) => ({ x, z });
-const HOUSES = ["c_blue2", "c_tall1", "c_gold1", "c_red1", "c_green2", "c_pale2"], SHIELDS = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"], FLAGS = ["b1", "b2", "b3", "b4", "b5"];
+const HOUSES = ["c_blue2", "c_tall1", "c_red4", "c_red1", "c_green2", "c_pale2"], SHIELDS = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"], FLAGS = ["b1", "b2", "b3", "b4", "b5"];
 
 export const MARKS: Mark[] = [
   // Six guild houses in two rows, with the stalls of the skill list along the road in front.

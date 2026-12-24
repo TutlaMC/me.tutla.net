@@ -17,9 +17,7 @@ export interface Project {
   url?: string; repo?: string; wiki?: string;
   modrinth?: string; github?: string;
   status?: "ruin" | "fork" | "retired";
-  /** A second district that also claims this project. */
-  also?: RegionId;
-  /** Which side of the jousting field it camps on. */
+  /** Which side of the jousting field it lives on. Without one, it is a toolmaker by the north wall. */
   wing?: "plugin" | "mod";
   /** Gets a large spread on the scroll. */
   featured?: string;
@@ -30,7 +28,7 @@ export interface Project {
 export const WORLD = { w: 320, h: 220 };
 
 export const REGIONS: Region[] = [
-  { id: "guild", name: "Guildhall of Skills", kind: "Skills", art: "guildhall", x: -114, z: 4, size: 12,
+  { id: "guild", name: "Guildhall of Skills", kind: "Skills", art: "house9", x: -114, z: 4, size: 12,
     blurb: "Six guilds keep their houses here, on the road to the main gate. Every skill, tool and course is on the shelves.", toy: "See the skills, then strike two together" },
   { id: "square", name: "Tutla Square", kind: "Websites", art: "market", x: 0, z: 16, size: 6.5, city: true,
     blurb: "The middle of the city, with a door for every tutla.net address. A few have burnt down. Nobody has got round to them.", toy: "Knock on the doors" },
@@ -38,13 +36,13 @@ export const REGIONS: Region[] = [
     blurb: "The cathedral quarter. New languages are written here, argued over and taught to machines.", toy: "Write a script for the scribe" },
   { id: "discord", name: "Discord Quarter", kind: "Discord", art: "arch1", x: 4, z: -19, size: 6, city: true,
     blurb: "The loudest streets in the city. Tusk Street brings the bots straight in from the Tusan Quarter.", toy: "Relay a message down Tusk Street" },
-  { id: "modrinth", name: "Modrinth Quarter", kind: "Mods and plugins", art: "tourney", x: 64, z: 1, size: 8, city: true,
-    blurb: "Plugins Row on one side, Mods Row on the other, and a jousting field between them to settle the matter.", toy: "Ride a joust" },
+  { id: "modrinth", name: "Minecraft Quarter", kind: "Minecraft and Modrinth", art: "tourney", x: 64, z: 1, size: 8, city: true,
+    blurb: "Everything for Minecraft. My Modrinth plugins and mods live on either side of the jousting field, with the toolmakers along the north wall.", toy: "Ride a joust" },
   { id: "games", name: "Games Quarter", kind: "Games", art: "arch3", x: -16, z: 33, size: 6, city: true,
     blurb: "One playhouse so far, and plots marked out for the next ones.", toy: "Solve a small case" },
   { id: "workshops", name: "The Workshops", kind: "Systems and tools", art: "forge", x: -58, z: 15, size: 8, city: true,
     blurb: "Heavy work, close to the main gate: an operating system and a voice changer, both still hot.", toy: "Look in on the work" },
-  { id: "oldtown", name: "Old Town", kind: "Personal repos", art: "arch4", x: -50, z: 33, size: 6, city: true,
+  { id: "oldtown", name: "Old Town", kind: "Personal repos", art: "c_old1", x: -50, z: 33, size: 6, city: true,
     blurb: "Narrow lanes against the wall. Experiments, forks and abandoned rooms, best searched by torchlight.", toy: "Search the dark with a torch" },
   { id: "hall", name: "Hall of Accolades", kind: "Accolades", art: "hall", x: 30, z: -80, size: 13,
     blurb: "A great hall on the northern cliffs, hung with banners. Lift the relics off their plinths and look them over.", toy: "Walk the hall" },
@@ -66,7 +64,7 @@ export const PROJECTS: Project[] = [
   // Languages
   { id: "tusanlib", name: "Tusan", region: "tusan", kind: "Language framework", art: "cathedral", x: -56, z: -26, size: 13,
     desc: "A library for creating programming languages, compilers and translators. Tusk and Tums are both built on its ideas.", tech: ["Python", "Java"], repo: gh("Tutla-Studios/tusan"), wiki: wiki("tusan"), github: "Tutla-Studios/tusan" },
-  { id: "tusk", name: "Tusk", featured: "A programming language, designed and built from the ground up.", region: "tusan", also: "discord", kind: "Discord bot language", art: "cat1", x: -31, z: -24, size: 8,
+  { id: "tusk", name: "Tusk", featured: "A programming language, designed and built from the ground up.", region: "tusan", kind: "Discord bot language", art: "cat1", x: -31, z: -24, size: 8,
     desc: "A free, open source language for Discord bots that reads like English. Write a script, run it yourself or host it on TuskCord.", tech: ["Python", "Tusan", "Discord"], url: "https://tusk.tutla.net", repo: gh("Tutla-Studios/Tusk"), wiki: wiki("tusk"), github: "Tutla-Studios/Tusk" },
   { id: "tums", name: "Tums", region: "tusan", kind: "Minecraft scripting", art: "cat2", x: -64, z: -9, size: 7.5,
     desc: "Write Minecraft mods in a small English-like language. Runs on Fabric, NeoForge and Spigot or Paper, with no Java needed.", tech: ["Java", "Tusan", "Minecraft"], url: mr("tums"), repo: gh("Tutla-Studios/tums"), wiki: wiki("tums"), modrinth: "tums", github: "Tutla-Studios/tums" },
@@ -74,37 +72,37 @@ export const PROJECTS: Project[] = [
     desc: "CraftyTML: screens, HUDs and holograms for Minecraft, written as HTML instead of Java. Inspired by ImproperUI.", tech: ["Java", "Minecraft"], url: mr("ctml"), repo: gh("Tutla-Studios/ctml"), wiki: wiki("ctml"), modrinth: "ctml", github: "Tutla-Studios/ctml" },
 
   // Mods and plugins
-  { id: "manhunt", name: "Manhunt+", featured: "The most downloaded manhunt plugin on Modrinth.", region: "modrinth", wing: "plugin", kind: "Plugin", art: "tent2", x: 54, z: -19, size: 7.5,
+  { id: "manhunt", name: "Manhunt+", featured: "The most downloaded manhunt plugin on Modrinth.", region: "modrinth", wing: "plugin", kind: "Plugin", art: "house8", x: 54, z: -19, size: 8,
     desc: "The studio's most downloaded work: a manhunt plugin with compass tracking across dimensions, custom twists and loot.", tech: ["Java", "Paper", "Minecraft"], url: mr("manhunt-plus", "plugin"), repo: gh("Tutla-Studios/manhunt-plus"), modrinth: "manhunt-plus", github: "Tutla-Studios/manhunt-plus",
     tilt: { motto: "I will find you", nerve: 9, field: "#9e2f28", charge: "#e8c765" } },
-  { id: "leavethis", name: "Leave This, GoBack!", region: "modrinth", wing: "mod", kind: "Mod", art: "tent3", x: 50, z: 23, size: 6.5,
+  { id: "leavethis", name: "Leave This, GoBack!", region: "modrinth", wing: "mod", kind: "Mod", art: "house3", x: 50, z: 23, size: 6.5,
     desc: "Press a hotbar slot twice and you return to the one before. Made for attribute swapping and quick tool changes.", tech: ["Java", "Fabric", "Minecraft"], url: mr("leave-this-go-back"), repo: gh("Tutla-Studios/LeaveThisGoBack"), modrinth: "leave-this-go-back",
     tilt: { motto: "There and back", nerve: 8, field: "#24408e", charge: "#f3efe4" } },
-  { id: "pvpplus", name: "PvP+", region: "modrinth", wing: "plugin", kind: "Plugin", art: "tent2", x: 65, z: -21, size: 6.5,
+  { id: "pvpplus", name: "PvP+", region: "modrinth", wing: "plugin", kind: "Plugin", art: "c_rose2", x: 65, z: -21, size: 6.5,
     desc: "Duels, parties, matchmaking, spectating, kits and arenas that regenerate after the fight.", tech: ["Java", "Paper", "Minecraft"], url: mr("pvp-plus-plugin", "plugin"), repo: gh("Tutla-Studios/PvP-Plus"), modrinth: "pvp-plus-plugin",
     tilt: { motto: "Best of three", nerve: 8, field: "#2d6848", charge: "#e8c765" } },
-  { id: "leavebind", name: "LeaveBind!", region: "modrinth", wing: "mod", kind: "Mod", art: "tent4", x: 60, z: 25, size: 6,
+  { id: "leavebind", name: "LeaveBind!", region: "modrinth", wing: "mod", kind: "Mod", art: "c_red1", x: 60, z: 25, size: 6,
     desc: "Leave a server with a keybind. That is all it does, and people keep downloading it.", tech: ["Java", "Fabric", "Minecraft"], url: mr("leavebind"), repo: gh("Tutla-Studios/leavebind"), modrinth: "leavebind", github: "Tutla-Studios/leavebind",
     tilt: { motto: "Not today", nerve: 6, field: "#e8c765", charge: "#2a1c10" } },
-  { id: "client", name: "Tutla Client", region: "modrinth", wing: "mod", kind: "Client mod", art: "tent3", x: 70, z: 24, size: 6,
+  { id: "client", name: "Tutla Client", region: "modrinth", wing: "mod", kind: "Client mod", art: "c_tall1", x: 70, z: 24, size: 7,
     desc: "Utility keybinds, fullbright, rendering improvements and PvP tools behind a clean in-game menu.", tech: ["Java", "Fabric", "Minecraft"], url: mr("tutla-client"), repo: gh("Tutla-Studios/TutlaClient"), modrinth: "tutla-client", github: "Tutla-Studios/TutlaClient",
     tilt: { motto: "Light in dark places", nerve: 7, field: "#5a3576", charge: "#e8c765" } },
-  { id: "spoofer", name: "Spoofer+", region: "modrinth", wing: "mod", kind: "Mod", art: "tent4", x: 79, z: 21, size: 5.5,
+  { id: "spoofer", name: "Spoofer+", region: "modrinth", wing: "mod", kind: "Mod", art: "c_tall2", x: 79, z: 21, size: 6.5,
     desc: "Hides your mod list and changes what the F3 screen says about you.", tech: ["Java", "Fabric", "Minecraft"], url: mr("spoofer-plus"), repo: gh("Tutla-Studios/spoofer-plus"), modrinth: "spoofer-plus",
     tilt: { motto: "I was never here", nerve: 6, field: "#2a2620", charge: "#f3efe4" } },
-  { id: "noscreenshare", name: "No Screen Share", region: "modrinth", wing: "mod", kind: "Mod", art: "tent4", x: 48, z: 36, size: 5.5,
+  { id: "noscreenshare", name: "No Screen Share", region: "modrinth", wing: "mod", kind: "Mod", art: "c_red4", x: 48, z: 36, size: 6,
     desc: "Keeps your HUDs out of a screen share.", tech: ["Java", "Fabric", "Minecraft"], url: mr("noscreenshare"), modrinth: "noscreenshare",
     tilt: { motto: "Nothing to see", nerve: 5, field: "#6b6a62", charge: "#9e2f28" } },
-  { id: "ccsmod", name: "CCS Editor mod", region: "modrinth", wing: "mod", kind: "Mod", art: "tent4", x: 57, z: 38, size: 5.5,
+  { id: "ccsmod", name: "CCS Editor mod", region: "modrinth", wing: "mod", kind: "Mod", art: "house2", x: 57, z: 38, size: 6,
     desc: "The ClickCrystals script node editor, inside the game.", tech: ["Java", "Fabric", "Minecraft"], url: mr("ccs-editor"), modrinth: "ccs-editor",
     tilt: { motto: "Node by node", nerve: 6, field: "#2b7f8c", charge: "#f3efe4" } },
-  { id: "donate", name: "Donate", region: "modrinth", wing: "plugin", kind: "Plugin", art: "tent4", x: 75, z: -17, size: 5.5,
+  { id: "donate", name: "Donate", region: "modrinth", wing: "plugin", kind: "Plugin", art: "c_gold2", x: 75, z: -17, size: 6,
     desc: "A small plugin that shows your server's donation link in a well formatted message.", tech: ["Java", "Paper", "Minecraft"], url: mr("donate", "plugin"), repo: gh("Tutla-Studios/Donate"), modrinth: "donate",
     tilt: { motto: "Alms, please", nerve: 4, field: "#e8c765", charge: "#2d6848" } },
-  { id: "hardplayers", name: "HardPlayers", region: "modrinth", wing: "mod", kind: "Mod", art: "ruin4", x: 66, z: 37, size: 5, status: "retired",
+  { id: "hardplayers", name: "HardPlayers", region: "modrinth", wing: "mod", kind: "Mod", art: "ruin3", x: 66, z: 37, size: 5.5, status: "retired",
     desc: "A custom player mod from before the studio was founded. Discontinued.", tech: ["Java", "Fabric", "Minecraft"], url: mr("hardplayers"), modrinth: "hardplayers",
     tilt: { motto: "Once more", nerve: 5, field: "#6b3a20", charge: "#e8c765" } },
-  { id: "playerhider", name: "Server Player Hider", region: "modrinth", wing: "mod", kind: "Mod, forked", art: "tent4", x: 75, z: 34, size: 5.5, status: "fork",
+  { id: "playerhider", name: "Server Player Hider", region: "modrinth", wing: "mod", kind: "Mod, forked", art: "c_green2", x: 75, z: 34, size: 6, status: "fork",
     desc: "Hides chosen players on a server with commands. A fork, kept up to date.", tech: ["Java", "Minecraft"], url: mr("server-player-hider"), repo: gh("TutlaMC/PlayerHider"), modrinth: "server-player-hider",
     tilt: { motto: "Who?", nerve: 4, field: "#24408e", charge: "#6b6a62" } },
 
@@ -115,7 +113,7 @@ export const PROJECTS: Project[] = [
     desc: "9,094 transparent cutouts from real manuscripts, free to use. Every figure in this realm came out of it.", tech: ["Python", "Docker"], url: "https://medieval.tutla.net", repo: gh("Tutla-Studios/medieval-manuscript-assets"), github: "Tutla-Studios/medieval-manuscript-assets" },
   { id: "riddance", name: "Riddance", featured: "A new mystery to solve every day.", region: "games", kind: "Daily game", art: "playhouse", x: -20, z: 45, size: 10,
     desc: "A free murder mystery every day. Read the evidence, question the suspects and name the killer.", tech: ["TypeScript", "React", "Vite", "Tailwind CSS", "PostgreSQL"], url: "https://riddance.tutla.net" },
-  { id: "tuskcord", name: "TuskCord", featured: "Write a bot in the browser and it stays online for free.", region: "tusan", also: "discord", kind: "Bot hosting", art: "house5", x: -13, z: -27, size: 8,
+  { id: "tuskcord", name: "TuskCord", featured: "Write a bot in the browser and it stays online for free.", region: "tusan", kind: "Bot hosting", art: "house5", x: -13, z: -27, size: 8,
     desc: "Build a Discord bot with code or a no-code builder, then host it for free. Each bot runs in its own locked-down sandbox.", tech: ["TypeScript", "Discord", "Tusan", "Docker"], url: "https://tuskcord.tutla.net" },
   { id: "wiki", name: "Tutla Wiki", region: "square", kind: "Documentation", art: "house4", x: -14, z: 5, size: 7.5,
     desc: "Documentation for the studio's plugins, mods, apps and libraries. Open source and community driven.", tech: ["TypeScript", "Next.js", "Tailwind CSS"], url: "https://wiki.tutla.net", repo: gh("Tutla-Studios/wiki.tutla.net") },
@@ -155,17 +153,17 @@ export const PROJECTS: Project[] = [
   // Personal repositories
   { id: "warroom", name: "War Room 1936", region: "oldtown", kind: "Interactive map", art: "c_tall2", x: -38, z: 40, size: 5.5,
     desc: "An interactive war map and control room for a crisis committee, made to run on one laptop without internet.", tech: ["TypeScript", "React", "Vite"], repo: gh("TutlaMC/almun-hcc"), github: "TutlaMC/almun-hcc" },
-  { id: "trueclient", name: "TrueClient", region: "oldtown", kind: "Minecraft launcher", art: "c_old2", x: -58, z: 40, size: 6,
+  { id: "trueclient", name: "TrueClient", region: "modrinth", kind: "Minecraft launcher", art: "c_old2", x: 47, z: -30, size: 6,
     desc: "A custom Minecraft launcher for the desktop.", tech: ["TypeScript", "React", "Electron", "Vite", "Minecraft"], repo: gh("TutlaMC/trueclient"), github: "TutlaMC/trueclient" },
-  { id: "gonzaga", name: "gonzagamod", region: "oldtown", kind: "Server mod", art: "tent4", x: -66, z: 36, size: 4.8,
+  { id: "gonzaga", name: "gonzagamod", region: "modrinth", kind: "Server mod", art: "c_wood2", x: 55, z: -32, size: 4.5,
     desc: "A mod for one private server. Its own README sends you to Manhunt+ instead.", tech: ["Java", "Minecraft"], repo: gh("TutlaMC/gonzagamod") },
-  { id: "genz", name: "Gen Z Dictionary", region: "oldtown", kind: "Website", art: "c_wood1", x: -40, z: 49, size: 5,
+  { id: "genz", name: "Gen Z Dictionary", region: "oldtown", kind: "Website", art: "c_pale1", x: -40, z: 49, size: 5,
     desc: "A dictionary for words your parents ask about.", tech: ["JavaScript"], url: "https://genz-dictionary-amber.vercel.app", repo: gh("TutlaMC/genz-dictionary") },
   { id: "chat", name: "ChatApp", region: "oldtown", kind: "Desktop app", art: "c_old4", x: -49, z: 45, size: 5,
     desc: "A basic chat app in Python, with a server and a client.", tech: ["Python"], repo: gh("TutlaMC/ChatApp") },
-  { id: "ccdesktop", name: "ClickCrystals Desktop", region: "oldtown", kind: "Abandoned camp", art: "ruin4", x: -62, z: 47, size: 5, status: "retired",
+  { id: "ccdesktop", name: "ClickCrystals Desktop", region: "modrinth", kind: "Script editor", art: "ruin2", x: 71, z: -27, size: 5, status: "retired",
     desc: "A script editor and manager for ClickCrystals. Abandoned once the official site could do the same.", tech: ["Python", "HTML"], repo: gh("TutlaMC/ClickCrystalsDesktopApp"), github: "TutlaMC/ClickCrystalsDesktopApp" },
-  { id: "ccfork", name: "ClickCrystals", region: "oldtown", kind: "Fork", art: "c_old3", x: -47, z: 53, size: 5, status: "fork",
+  { id: "ccfork", name: "ClickCrystals", region: "modrinth", kind: "Fork", art: "c_old3", x: 63, z: -31, size: 5.5, status: "fork",
     desc: "Forks of the ClickCrystals mod and its website, a project led by others.", tech: ["Java", "TypeScript", "Minecraft"], repo: gh("TutlaMC/ClickCrystals") },
   { id: "forks", name: "Borrowed tools", region: "oldtown", kind: "Forks", art: "outlands", x: -56, z: 53, size: 5, status: "fork",
     desc: "Forks of ImproperUI, Effortless and Vencord. Other people's work, borrowed and studied.", tech: ["Java", "TypeScript"], repo: "https://github.com/TutlaMC?tab=repositories&type=fork" },
@@ -248,17 +246,15 @@ export interface Stats { modrinth: Record<string, number>; stars: Record<string,
 
 const n = (v: number) => v.toLocaleString("en-GB");
 export const ACCOLADES: Accolade[] = [
-  { id: "downloads", title: "The People's Crown", art: "r_crown", value: (s) => `${n(s.total)} downloads`, desc: "Every Tutla Studios mod and plugin on Modrinth, counted together.", source: "Modrinth", url: "https://modrinth.com/organization/tutla-studios" },
-  { id: "manhunt", title: "The Hunter's Helm", art: "r_helm", value: (s) => `${n(s.modrinth["manhunt-plus"] ?? 0)} downloads`, desc: "Manhunt+, the most downloaded manhunt plugin on Modrinth. Developed and managed by me.", source: "Modrinth, December 2026", url: mr("manhunt-plus", "plugin") },
+  { id: "downloads", title: "The People's Crown", art: "r_crown", value: (s) => `${n(s.total)} downloads`, desc: "Minecraft mods, projects and plugins on Modrinth.", source: "Modrinth", url: "https://modrinth.com/organization/tutla-studios" },
+  { id: "manhunt", title: "The Hunter's Helm", art: "r_helm", value: (s) => `#1 Manhunt Plugin`, desc: "Manhunt+, the most downloaded manhunt plugin on Modrinth.", source: "Modrinth, December 2026", url: mr("manhunt-plus", "plugin") },
   { id: "coding", title: "The Maker's Blade", art: "r_sword", value: () => "1st place, Coding", desc: "First in the coding contest at the CFAL Maker's Fete." },
-  { id: "iimun", title: "The Delegate's Banner", art: "r_banner", value: () => "High Commendation", desc: "IIMUN 2026, in the UN Women committee. The council chamber in the Hall keeps the full Model UN record." },
+  { id: "iimun", title: "The Delegate's Banner", art: "r_banner", value: () => "High Commendation", desc: "IIMUN 2026, in the UN Women committee." },
   { id: "olympiad", title: "The Thinking Wheel", art: "r_wheel", value: () => "2nd place, AI Olympiad", desc: "Second in a district-wide olympiad on artificial intelligence." },
   { id: "typing", title: "The Swift Quill", art: "r_quill", value: () => "2nd place, Speed typing", desc: "Second in the speed typing contest at the CFAL Maker's Fete." },
-  { id: "tyler", title: "The Watchtower", art: "r_tower", value: () => "100,000+ members", desc: "Developer for Tyler Vitelli's Discord: bots, rules and moderation, with two promotions in six months." },
-  { id: "pvp", title: "The Duellist's Arms", art: "r_arms", value: (s) => `${n(s.modrinth["pvp-plus-plugin"] ?? 0)} downloads`, desc: "PvP+, a plugin for duels, parties and matchmaking, with arenas that mend themselves. Developed and managed by me.", source: "Modrinth", url: mr("pvp-plus-plugin", "plugin") },
-  { id: "library", title: "The Illuminator's Key", art: "r_key", value: () => "9,094 cutouts", desc: "The Medieval Asset Library, which the studio calls the world's largest of its kind. All free to use.", source: "medieval.tutla.net, size claimed by Tutla Studios", url: "https://medieval.tutla.net" },
-  { id: "tongues", title: "The Maker of Tongues", art: "r_ink", value: () => "2 languages", desc: "Tusk for Discord bots and Tums for Minecraft, both grown from the Tusan framework.", source: "Tutla Wiki", url: wiki("tusan") },
-  { id: "founder", title: "The Founder's Shield", art: "r_shield", value: () => "Since 26 December 2023", desc: "Founder, owner and lead developer of Tutla Studios.", source: "tutla.net", url: "https://tutla.net/about" },
+  { id: "discord", title: "The Watchtower", art: "r_tower", value: () => "Moderated & Managed 500,000+", desc: "Worked as developer for Tyler Vitelli's Discord and did Partner Mangement for servers with member counts totalling to ~400k" },
+  { id: "pvp", title: "The Duellist's Arms", art: "r_arms", value: (s) => `#1 PvP Plugin on Modrinth`, desc: "PvP+, a plugin for duels, parties and matchmaking, with arenas with mending.", source: "Modrinth", url: mr("pvp-plus-plugin", "plugin") },
+  { id: "library", title: "The Illuminator's Key", art: "r_key", value: () => "#1 Largest Medieval Asset Library", desc: "The Medieval Asset Library with 9000+ free assets for anyone to use. Largest medieval asset pack in the world as of 2027", source: "medieval.tutla.net, size claimed by Tutla Studios", url: "https://medieval.tutla.net" },
 ];
 
 /** Where the letter in the Raven Post goes. */
@@ -289,7 +285,7 @@ export const MARGINALIA = [
 export const QUESTS = [
   { id: "roads", name: "All Roads", text: "Set foot in all twelve places of the realm.", reward: 60 },
   { id: "ink", name: "Let There Be Ink", text: "Have the scribe perform a script in the Tusan Quarter.", reward: 25 },
-  { id: "lance", name: "Under Your Colours", text: "Win a joust in the Modrinth Quarter.", reward: 40 },
+  { id: "lance", name: "Under Your Colours", text: "Win a joust in the Minecraft Quarter.", reward: 40 },
   { id: "doors", name: "Good Neighbour", text: "Knock on six doors around Tutla Square.", reward: 25 },
   { id: "iron", name: "Strike While Hot", text: "Strike three pairs of skills that share a project, at the Guildhall.", reward: 30 },
   { id: "torch", name: "What the Dark Keeps", text: "Find every room in Old Town by torchlight.", reward: 25 },
@@ -303,7 +299,7 @@ export const QUESTS = [
 export type QuestId = (typeof QUESTS)[number]["id"];
 
 export const regionOf = (id: RegionId) => REGIONS.find((r) => r.id === id)!;
-export const inRegion = (id: RegionId) => PROJECTS.filter((p) => p.region === id || p.also === id);
+export const inRegion = (id: RegionId) => PROJECTS.filter((p) => p.region === id);
 
 /** Shown in the Keep's book, on the scroll and on the board outside the Keep. */
 export const INTRO = {

@@ -56,6 +56,6 @@ export const WASH: [number, number, number, number, number][] = [[1, 14, 0.86, 0
 
 /** Roofs for the ordinary houses, by district. */
 export const ROOFS: Record<string, string[]> = {
-  square: ["c_red1", "c_blue3", "house8", "c_tall1", "c_gold1", "c_wood2", "house3"], tusan: ["c_green1", "c_gold2", "c_green2", "house6", "c_wood1", "c_tall2"], discord: ["c_blue1", "c_blue2", "c_blue3", "c_blue4", "c_pale2"],
-  modrinth: ["c_red2", "c_red3", "c_wood1", "house2", "c_red1"], games: ["c_rose1", "c_rose2", "c_tall2", "house3", "c_red3"], workshops: ["c_gold1", "c_red4", "c_wood1", "house5", "c_red2"], oldtown: ["c_old1", "c_old3", "c_wood1", "c_old4", "c_pale1", "outlands"],
+  square: ["c_red1", "c_blue3", "house8", "c_tall1", "c_blue1", "c_wood2", "house3"], tusan: ["c_green1", "c_gold2", "c_green2", "house6", "c_wood2", "c_tall2"], discord: ["c_blue1", "c_blue2", "c_blue3", "c_blue4", "c_pale2"],
+  modrinth: ["c_red2", "c_red3", "c_wood2", "house2", "c_red1"], games: ["c_rose1", "c_rose2", "c_tall2", "house3", "c_red3"], workshops: ["house2", "c_red4", "c_wood2", "house5", "c_red2"], oldtown: ["c_old1", "c_old3", "c_wood2", "c_old4", "c_pale1", "c_red4"],
 };

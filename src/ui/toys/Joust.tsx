@@ -4,10 +4,11 @@ import { inRegion, type Project } from "@/data/realm";
 import { sound } from "@/game/audio";
 import { collect, earn, finish, update } from "@/game/save";
 import { Cut, ProjectBody, facing } from "../bits";
+import { Shelf } from "./Shelf";
 import type { ToyProps } from "../Realm";
 
 const NAMES = ["miss", "a glancing blow", "a clean hit", "a shattered lance"];
-export default function Joust({ stats }: ToyProps) {
+export default function Joust({ stats, onProject }: ToyProps) {
   const knights = inRegion("modrinth").filter((p) => p.tilt), [me, setMe] = useState<Project>(knights[0]), [foe, setFoe] = useState<Project>(knights.find((k) => k.wing === "mod")!), [phase, setPhase] = useState<"camp" | "ready" | "charge" | "clash" | "over">("camp"), [score, setScore] = useState([0, 0]), [pass, setPass] = useState(1), [note, setNote] = useState("");
   const arena = useRef<HTMLDivElement>(null), aim = useRef(0.5), locked = useRef<number | null>(null), raf = useRef(0), auto = useRef(0); useEffect(() => () => { cancelAnimationFrame(raf.current); clearTimeout(auto.current); }, []);
 
@@ -50,6 +51,7 @@ export default function Joust({ stats }: ToyProps) {
       </div>
       {(["plugin", "mod"] as const).map((w) => <section className={`rowside ${w}`} key={w}><h3>{w === "plugin" ? "Plugins Row" : "Mods Row"}</h3><p className="quiet">{w === "plugin" ? "Installed on a server. Players need nothing." : "Installed in your own game."}</p><div className="roster">{knights.filter((k) => k.wing === w).map((k) => <div key={k.id} className={`${me.id === k.id ? "mine" : ""} ${foe.id === k.id ? "theirs" : ""}`}><Colours p={k} /><div><b>{k.name}</b><small>&ldquo;{k.tilt!.motto}&rdquo; Nerve {k.tilt!.nerve}</small></div>
         <button className="btn small ghost" disabled={phase !== "camp" && phase !== "over"} aria-pressed={me.id === k.id} onClick={() => { if (foe.id === k.id) setFoe(me); setMe(k); sound.play("click"); }}>Ride as</button><button className="btn small ghost" disabled={phase !== "camp" && phase !== "over"} aria-pressed={foe.id === k.id} onClick={() => { if (me.id === k.id) setMe(foe); setFoe(k); sound.play("click"); }}>Face</button></div>)}</div></section>)}
+      <Shelf title="The toolmakers" items={inRegion("modrinth").filter((p) => !p.wing)} stats={stats} onProject={onProject} />
       <section className="duo"><div><ProjectBody p={me} stats={stats} /></div><div><ProjectBody p={foe} stats={stats} /></div></section>
     </>
   );

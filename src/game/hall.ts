@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import ART from "@/data/art.json";
+import { picUrl } from "@/data/pic";
 import type { Accolade } from "@/data/realm";
 import { TINCTURES } from "@/ui/arms";
 
@@ -47,7 +48,7 @@ export class Hall {
   private cloth(i: number) { const a = TINCTURES[i % 4][1], b = TINCTURES[4 + (i % 2)][1]; return this.tex(128, 256, (g) => { g.beginPath(); g.moveTo(0, 0); g.lineTo(128, 0); g.lineTo(128, 210); g.lineTo(64, 256); g.lineTo(0, 210); g.closePath(); g.clip(); g.fillStyle = a; g.fillRect(0, 0, 128, 256); g.fillStyle = b; if (i % 3 === 0) g.fillRect(48, 0, 32, 256); else if (i % 3 === 1) { g.beginPath(); g.moveTo(0, 150); g.lineTo(64, 80); g.lineTo(128, 150); g.lineTo(128, 190); g.lineTo(64, 120); g.lineTo(0, 190); g.fill(); } else for (let k = 0; k < 6; k++) { g.beginPath(); g.arc(36 + (k % 2) * 56, 50 + (k >> 1) * 56, 15, 0, 7); g.fill(); } }); }
   /** A flat cutout given body by stacking it: cheap, and it reads as carved. */
   private relic(name: string) {
-    const g = new THREE.Group(), a = art[name], k = 1.5 / Math.max(a.w, a.h), geo = new THREE.PlaneGeometry(a.w * k, a.h * k), t = new THREE.TextureLoader().load(`/art/ui/${name}.webp`); t.colorSpace = THREE.SRGBColorSpace;
+    const g = new THREE.Group(), a = art[name], k = 1.5 / Math.max(a.w, a.h), geo = new THREE.PlaneGeometry(a.w * k, a.h * k), t = new THREE.TextureLoader().load(picUrl(name)); t.colorSpace = THREE.SRGBColorSpace;
     const face = new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.5, metalness: 0.1 }), edge = new THREE.MeshStandardMaterial({ map: t, color: 0x8a6a3a, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.7 });
     for (let i = 0; i < 13; i++) { const m = new THREE.Mesh(geo, i === 0 || i === 12 ? face : edge); m.position.z = (i - 6) * 0.013; m.castShadow = i === 6; g.add(m); } return g;
   }

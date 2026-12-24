@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, type ReactNode } from "react";
 import ART from "@/data/art.json";
+import { picUrl } from "@/data/pic";
 import type { Project, Stats } from "@/data/realm";
 
 const art = ART as unknown as Record<string, { w: number; h: number; face: number }>;
@@ -8,7 +9,7 @@ const art = ART as unknown as Record<string, { w: number; h: number; face: numbe
 export function Cut({ name, className, h, flip, alt = "", eager }: { name: string; className?: string; h?: number; flip?: boolean; alt?: string; eager?: boolean }) {
   const a = art[name];
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={`/art/ui/${name}.webp`} alt={alt} width={h ? Math.round((h * a.w) / a.h) : a.w} height={h ?? a.h} className={className} draggable={false} loading={eager ? "eager" : "lazy"} decoding="async" style={flip ? { transform: "scaleX(-1)" } : undefined} />;
+  return <img src={picUrl(name)} alt={alt} width={h ? Math.round((h * a.w) / a.h) : a.w} height={h ?? a.h} className={className} draggable={false} loading={eager ? "eager" : "lazy"} decoding="async" style={flip ? { transform: "scaleX(-1)" } : undefined} />;
 }
 export const facing = (name: string) => art[name].face;
 

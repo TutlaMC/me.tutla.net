@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import ART from "@/data/art.json";
 import { ACCOLADES, CONTACT, COURSES, CRAFTS, EMAIL, INTRO, MUNS, NUMBERS, PROJECTS, REGIONS, SERVICE, SKILL_ROLL, TIMELINE, type Project, type Stats } from "@/data/realm";
+import { picUrl } from "@/data/pic";
 import { getStats } from "@/lib/stats";
 import { Directory } from "./Directory";
 import "./scroll.css";
@@ -12,7 +13,7 @@ export const metadata: Metadata = { title: "The scroll", description: "TutlaMC o
 const art = ART as unknown as Record<string, { w: number; h: number }>;
 function Pic({ name, className, eager }: { name: string; className?: string; eager?: boolean }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={`/art/ui/${name}.webp`} alt="" width={art[name].w} height={art[name].h} className={className} loading={eager ? "eager" : "lazy"} decoding="async" />;
+  return <img src={picUrl(name)} alt="" width={art[name].w} height={art[name].h} className={className} loading={eager ? "eager" : "lazy"} decoding="async" />;
 }
 /** A heading whose first letter is a real painted initial. Screen readers get the plain word. */
 function Illuminated({ word, initial, children }: { word: string; initial: string; children?: ReactNode }) {
@@ -31,7 +32,7 @@ const BEST = ["manhunt", "tusk", "riddance", "medieval", "tuskcord"];
 
 export default async function Scroll() {
   const stats = await getStats(), won = WON.map((id) => ACCOLADES.find((a) => a.id === id)!), rest = ACCOLADES.filter((a) => !WON.includes(a.id));
-  const best = BEST.map((id) => PROJECTS.find((p) => p.id === id)!), wards = REGIONS.filter((r) => r.city);
+  const best = BEST.map((id) => PROJECTS.find((p) => p.id === id)!), wards = REGIONS.filter((r) => r.city), others = (id: string) => PROJECTS.filter((p) => p.region === id && !BEST.includes(p.id));
   return (
     <main className="scroll">
       <div className="vine left" aria-hidden /><div className="vine right" aria-hidden />
@@ -42,7 +43,7 @@ export default async function Scroll() {
             <p className="links"><a className="btn big" href={`mailto:${EMAIL}`}>Write to me</a><Link className="btn big ghost" href="/">Ride through the city</Link></p></div>
         </div>
         <dl className="numbers">{NUMBERS.map((q) => <div key={q.label}><dt>{q.label}</dt><dd>{q.value(stats)}</dd></div>)}</dl></div>
-        <div className="skyline" aria-hidden>{["c_blue2", "cat1", "c_green2", "cathedral", "c_red1", "tower1", "city", "c_gold1", "house7", "c_tall1", "playhouse", "c_red3", "bluehall", "c_rose1", "tower3", "her1"].map((n) => <Pic key={n} name={n} eager />)}</div>
+        <div className="skyline" aria-hidden>{["c_blue2", "cat1", "c_green2", "cathedral", "c_red1", "tower1", "city", "c_gold2", "house7", "c_tall1", "playhouse", "c_red3", "bluehall", "c_rose1", "tower3", "her1"].map((n) => <Pic key={n} name={n} eager />)}</div>
       </header>
       <nav aria-label="Sections"><a href="#skills">Skills</a><a href="#accolades">Accolades</a><a href="#work">Best work</a><a href="#service">Experience</a><a href="#courses">Courses</a><a href="#projects">All projects</a><a href="#story">Story</a><a href="#contact">Contact</a></nav>
 
@@ -75,8 +76,8 @@ export default async function Scroll() {
       </div></section>
 
       <section id="projects" className="leaf-projects"><div className="wrap">
-        <Illuminated word="Directory of works" initial="i_d">Every project, by the quarter of the city it stands in.</Illuminated>
-        <Directory groups={wards.map((r) => { const mine = PROJECTS.filter((p) => p.region === r.id || p.also === r.id); return { id: r.id, name: r.kind, count: mine.length, body: <><header><Pic name={r.art} /><h3>{r.name}</h3></header><ul>{mine.map((p) => <li key={p.id} className={p.region === r.id ? undefined : "guest"}><h4>{p.name}{p.status && <small>{{ ruin: "offline", fork: "fork", retired: "retired" }[p.status]}</small>}</h4><p>{p.desc}</p><p className="meta">{facts(p, stats)}</p><To p={p} /></li>)}</ul></> }; })} />
+        <Illuminated word="Directory of works" initial="i_d">Everything else, by the quarter of the city it stands in. The five above are not repeated here.</Illuminated>
+        <Directory groups={wards.filter((r) => others(r.id).length).map((r) => { const mine = others(r.id); return { id: r.id, name: r.kind, count: mine.length, body: <><header><Pic name={r.art} /><h3>{r.name}</h3></header><ul>{mine.map((p) => <li key={p.id}><h4>{p.name}{p.status && <small>{{ ruin: "offline", fork: "fork", retired: "retired" }[p.status]}</small>}</h4><p>{p.desc}</p><p className="meta">{facts(p, stats)}</p><To p={p} /></li>)}</ul></> }; })} />
       </div></section>
 
       <section id="story" className="leaf-story"><div className="wrap">

@@ -11,6 +11,12 @@ const lost = places.filter((p) => ![[0, 2.2], [2, 2], [-2, 2], [0, 4], [3, 0], [
 assert.deepEqual(lost.map((p) => p.id), [], "no road leads here");
 console.log(`reach ok: ${places.length} places, ${T.buildHouses().length} houses`);
 
+// A cached picture sheet must never be read with a newer layout: the version in its address has to match the art.
+const { createHash } = await import("node:crypto"), { readFileSync, readdirSync } = await import("node:fs"), at = (f: string) => new URL(`../${f}`, import.meta.url);
+const hash = createHash("sha256").update(readFileSync(at("src/data/art.json"))); for (const f of [...readdirSync(at("public/art")).filter((f) => /^atlas.*webp$/.test(f)), ...readdirSync(at("public/art/ui")).map((f) => `ui/${f}`)].sort()) hash.update(readFileSync(at(`public/art/${f}`)));
+assert.equal(JSON.parse(readFileSync(at("src/data/art-version.json"), "utf8")).v, hash.digest("hex").slice(0, 10), "the art changed without a new version; run scripts/build-art.py");
+console.log("art version ok");
+
 const lists: [string, any[]][] = [["craft", D.CRAFTS], ["skills", D.SKILL_ROLL], ["course", D.COURSES], ["service", D.SERVICE], ["time", D.TIMELINE], ["accolade", D.ACCOLADES], ["mun", D.MUNS], ["contact", D.CONTACT]];
 for (const [of, list] of lists) list.forEach((_, i) => assert.ok(MARKS.some((m: any) => m.of === of && m.i === i), `${of} ${i} has no spot on the map`));
 for (const p of D.PROJECTS) assert.ok(D.REGIONS.some((r: any) => r.id === p.region), `${p.id} has no district`);
@@ -23,4 +29,6 @@ const text = flat(html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<!--.*
 const want: string[] = [D.INTRO.who, D.INTRO.what, ...D.NUMBERS.map((n: any) => n.label), ...D.CRAFTS.flatMap((c: any) => [c.name, c.note]), ...D.SKILL_ROLL.flatMap((g: any) => [g.group, ...g.items]), ...D.COURSES.flatMap((c: any) => [c.name, c.by, c.desc, ...c.tools]), ...D.SERVICE.flatMap((s: any) => [s.name, s.role, s.desc, s.time]), ...D.TIMELINE.flatMap((t: any) => [t.year, t.title, t.desc]), ...D.ACCOLADES.map((a: any) => a.desc), ...D.MUNS.flatMap((m: any) => [m.conference, m.committee, m.award, m.note]), ...D.CONTACT.map((c: any) => c.name), ...D.PROJECTS.flatMap((p: any) => [p.name, p.desc, p.featured])].filter(Boolean);
 assert.deepEqual(want.filter((w) => !text.includes(flat(w))), [], "missing from the scroll");
 for (const u of [...D.PROJECTS.flatMap((p: any) => [p.url, p.repo, p.wiki]), ...D.CONTACT.map((c: any) => c.url)].filter(Boolean)) assert.ok(html.includes(u.replace(/&/g, "&amp;")), `the scroll does not link to ${u}`);
+const part = (id: string) => html.slice(html.indexOf(`<section id="${id}"`)).split('<section id="')[1], listed = [...(part("work") + part("projects")).matchAll(/<h[34]>([^<]+)/g)].map((m) => m[1].replace(/&amp;/g, "&"));
+for (const p of D.PROJECTS) assert.equal(listed.filter((n) => n === p.name).length, 1, `${p.name} should be in the scroll's project lists exactly once`);
 console.log(`scroll ok: ${want.length} texts and every link`);

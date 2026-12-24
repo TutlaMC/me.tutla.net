@@ -57,7 +57,7 @@ body:has(.scroll){background:var(--vellum);color:var(--ink)}html:has(.scroll){ba
 /* Every project: small type, two columns, by quarter */
 .leaf-projects{background:var(--vellum)}
 .filters{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:2rem}.filters button{min-height:44px;padding:.3rem 1rem;border:1px solid #7d5a31;font-weight:600}.filters button:hover{background:#fff8e2}.filters button[aria-pressed=true]{background:var(--rubric);color:#fbf1d6;border-color:#5e150f}.filters small{opacity:.75}
-.ward[data-off],.wards[data-all] .guest{display:none}.ward+.ward{margin-top:2.4rem}.ward>header{display:flex;align-items:flex-end;gap:1rem;border-bottom:3px solid var(--lapis);padding-bottom:.4rem}.ward>header img{height:64px;width:auto;max-width:100px;object-fit:contain}.ward>header h3{color:var(--lapis);font-size:2rem}
+.ward[data-off]{display:none}.ward+.ward{margin-top:2.4rem}.ward>header{display:flex;align-items:flex-end;gap:1rem;border-bottom:3px solid var(--lapis);padding-bottom:.4rem}.ward>header img{height:64px;width:auto;max-width:100px;object-fit:contain}.ward>header h3{color:var(--lapis);font-size:2rem}
 .ward ul{columns:2;column-gap:3rem;margin-top:.6rem}.ward li{break-inside:avoid;padding:.75rem 0;border-bottom:1px dotted #7d5a3188}.ward h4{margin:0;font-size:1.15rem;line-height:1.25}.ward h4 small{font:italic .9rem var(--body),serif;color:var(--ink2);margin-left:.5rem}.ward li p{line-height:1.38}
 .to{display:flex;flex-wrap:wrap;gap:0 1.3rem}.to a{font-weight:600;min-height:44px;min-width:44px;display:flex;align-items:center;text-underline-offset:4px}
 

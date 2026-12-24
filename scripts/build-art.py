@@ -5,7 +5,7 @@ Usage: python3 scripts/build-art.py <medieval-manuscript-assets> <medieval-manus
 Needs Pillow. Output is committed (public/art, src/data/art.json, src/data/credits.json).
 Each line of PICKS: name  asset-id  size  facing (R/L, for things that move)
 """
-import json, os, sys
+import hashlib, json, os, sys
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 from PIL import Image
@@ -261,7 +261,11 @@ def main():
     # Full size, and half size for phones. Pillow lets go of the interpreter while it encodes, so threads are enough.
     def save(job): i, small = job; p = pages[i]; (p.resize((PAGE // 2, PAGE // 2), Image.LANCZOS) if small else p).save(out / f"atlas{i}{'s' if small else ''}.webp", quality=80, method=6)
     with ThreadPoolExecutor(4) as pool: list(pool.map(save, [(i, small) for i in range(len(pages)) for small in (False, True)]))
-    (root / "src/data/art.json").write_text(json.dumps(meta, separators=(",", ":")))
+    layout = json.dumps(meta, separators=(",", ":")); (root / "src/data/art.json").write_text(layout)
+    # Goes into every art address, so that a cached picture sheet is never read with a newer layout. check-world.mts verifies it.
+    digest = hashlib.sha256(layout.encode())
+    for f in sorted([*out.glob("atlas*.webp"), *(out / "ui").glob("*.webp")], key=lambda f: f.relative_to(out).as_posix()): digest.update(f.read_bytes())
+    (root / "src/data/art-version.json").write_text(json.dumps({"v": digest.hexdigest()[:10]}))
     (root / "src/data/credits.json").write_text(json.dumps(credits, ensure_ascii=False, indent=1))
     print(len(items), "cutouts,", len(pages), "atlas pages, licences:", {c["licence"] for c in credits.values()})
 

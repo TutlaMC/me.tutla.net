@@ -70,9 +70,9 @@
 .ghosted{position:fixed;left:0;top:0;z-index:9;pointer-events:none;background:var(--ink);color:var(--vellum);padding:.3rem .9rem}
 
 /* Outlands */
-.dark{--x:50%;--y:50%;position:relative;height:min(460px,60vh);margin-top:.9rem;overflow:hidden;background:#6f7f45 radial-gradient(#8b9753 12%,#0000 13%) 0 0/46px 40px;cursor:crosshair;touch-action:pan-y}
+.dark{--x:50%;--y:50%;position:relative;height:min(460px,60vh);margin-top:.9rem;overflow:hidden;background:#b99a68 radial-gradient(#a38553 12%,#0000 13%) 0 0/46px 40px;cursor:crosshair;touch-action:pan-y}
 .shade{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--x) var(--y),#ff9d3a26 0,#ffb04a1f 50px,#0b0806b8 120px,#0a0705fa 185px);z-index:3;transition:opacity 1.6s}.dawn .shade{opacity:0}
-.woodpos,.tentspot{position:absolute;transform:translate(-50%,-80%)}.wood{width:auto;max-width:none}.tentspot{z-index:2;text-align:center;min-width:64px}.tentspot img{height:70px;width:auto;margin:auto;display:block}.tentspot span{font-weight:700;font-size:.9rem;background:var(--vellum);padding:0 .4rem;opacity:0;white-space:nowrap}.tentspot:hover span,.tentspot:focus-visible span,.tentspot.got span{opacity:1}.tentspot.got{z-index:4}
+.woodpos,.tentspot{position:absolute;transform:translate(-50%,-80%)}.woodpos .wood{width:auto;max-width:none;height:78px}.tentspot{z-index:2;text-align:center;min-width:64px}.tentspot img{height:70px;width:auto;margin:auto;display:block}.tentspot span{font-weight:700;font-size:.9rem;background:var(--vellum);padding:0 .4rem;opacity:0;white-space:nowrap}.tentspot:hover span,.tentspot:focus-visible span,.tentspot.got span{opacity:1}.tentspot.got{z-index:4}
 .campnote{margin-top:1.1rem;min-height:9rem}
 
 /* Hall */

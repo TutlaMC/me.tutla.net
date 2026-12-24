@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import ART from "@/data/art.json";
 import { MARKS } from "@/data/landmarks";
+import { atlasUrl } from "@/data/pic";
 import { MARGINALIA, PROJECTS, REGIONS, WORLD, type RegionId } from "@/data/realm";
 import { FIELD, GATES, PLAZA, WALL, WASH, wallDistance } from "./city";
 import { GH, GW, ROADS, buildHouses, buildTerrain, clamp, fieldAt, findPath, forestAt, groundAt, heightAt, heights, type House, lerp, rng, smooth, walkable } from "./terrain";
@@ -124,7 +125,7 @@ export class Engine {
 
     const loader = new THREE.TextureLoader();
     this.onLoad = Promise.all([0, 1].map(async (i) => {
-      const t = await loader.loadAsync(`/art/atlas${i}${this.few ? "s" : ""}.webp`);
+      const t = await loader.loadAsync(atlasUrl(i, this.few));
       t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; this.U[`uA${i}`].value = t;
     })).then(() => undefined);
     this.input(); this.resize(); const measure = () => { for (const l of this.labels.values()) delete l.dataset.w; }; document.fonts.addEventListener("loadingdone", measure); this.off.push(() => document.fonts.removeEventListener("loadingdone", measure));
@@ -198,9 +199,9 @@ export class Engine {
     for (const q of REGIONS) b.add({ art: q.art, x: q.x, y: groundAt(q.x, q.z), z: q.z, h: q.size, kind: FLAG });
     for (const q of PROJECTS) b.add({ art: q.art, x: q.x, y: groundAt(q.x, q.z), z: q.z, h: q.size, kind: FLAG });
     for (const q of MARKS) if (q.of !== "contact") b.add({ art: q.art, x: q.x, y: groundAt(q.x, q.z), z: q.z, h: q.size, kind: q.of === "house" || q.of === "craft" || q.of === "gate" ? FLAG : 0 });
-    for (const q of houses) b.add({ art: q.art, x: q.x, y: groundAt(q.x, q.z) - 0.05, z: q.z, h: q.h, flip: q.flip, kind: FLAG });
+    for (const q of houses) b.add({ art: q.art, /* a wide house is not also a tall one */ x: q.x, y: groundAt(q.x, q.z) - 0.05, z: q.z, h: q.h / Math.max(1, (art[q.art].w / art[q.art].h) * 0.95), flip: q.flip, kind: FLAG });
     WALL.forEach(([x, z], i) => { if (!GATES.includes(i)) b.add({ art: "walltower", x, y: groundAt(x, z) - 0.3, z: z + 0.3, h: 8, kind: FLAG }); });
-    for (const [a, x, z, h] of [["well", 27, 27, 2.4], ["windmill", 24, 82, 7], ["windmill", -40, 82, 7], ["fire", -66, 18, 1.8], ["fire", -45, 41, 1.6], ["fire", -104, 57, 1.8], ["stall1", -5, 11, 2.2], ["stall2", 6, 18, 2.2], ["stall1", -4, 19, 2.2], ["stall2", 52, -10, 2], ["stall1", 76, 15, 2], ["c_wood1", -20, 84, 4], ["c_wood1", -84, 76, 4], ["c_wood1", 60, 80, 4], ["outlands", -76, 80, 3.4]] as const) b.add({ art: a, x, y: groundAt(x, z), z, h, kind: FLAG });
+    for (const [a, x, z, h] of [["well", 27, 27, 2.4], ["windmill", 24, 82, 7], ["windmill", -40, 82, 7], ["fire", -66, 18, 1.8], ["fire", -45, 41, 1.6], ["fire", -104, 57, 1.8], ["stall1", -5, 11, 2.2], ["stall2", 6, 18, 2.2], ["stall1", -4, 19, 2.2], ["stall2", 52, -10, 2], ["stall1", 76, 15, 2], ["c_wood2", -20, 84, 4], ["c_wood2", -84, 76, 4], ["c_wood2", 60, 80, 4], ["outlands", -76, 80, 3.4]] as const) b.add({ art: a, x, y: groundAt(x, z), z, h, kind: FLAG });
     b.add({ art: "rose", x: 134, y: 0.1, z: 88, h: 26, kind: FLAG }); b.add({ art: "seabeast", x: -124, y: 0.05, z: 98, h: 6, kind: FLAG });
     for (let i = 0; i < 70; i++) { const x = 78 + R() * 66, z = -100 + R() * 54, h = heightAt(x, z); if (h > 3 && clear(x, z, 3)) b.add({ art: ["mount1", "mount2", "mount1", "mount2", "mount3"][(R() * 5) | 0], x, y: h - 0.2, z, h: 3.4 + R() * 3, phase: R() * 6 }); }
     for (let i = 0; i < 34; i++) { const x = -156 + R() * 30, z = -66 + R() * 54, h = heightAt(x, z); if (h > 2.4 && clear(x, z, 3)) b.add({ art: R() < 0.6 ? "mount1" : "mount3", x, y: h - 0.2, z, h: 3 + R() * 2.6 }); }
@@ -509,5 +510,5 @@ export class Engine {
 
   setLabel(id: string, el: HTMLElement | null) { if (el) this.labels.set(id, el); else this.labels.delete(id); }
 
-  destroy() { this.dead = true; cancelAnimationFrame(this.raf); clearTimeout(this.drag.hold); this.off.forEach((f) => f()); this.scene.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); (m.material as THREE.Material | undefined)?.dispose?.(); }); for (const u of Object.values(this.U)) if (u.value instanceof THREE.Texture) u.value.dispose(); this.r.dispose(); }
+  destroy() { this.dead = true; cancelAnimationFrame(this.raf); clearTimeout(this.drag.hold); this.off.forEach((f) => f()); this.scene.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); (m.material as THREE.Material | undefined)?.dispose?.(); }); for (const u of Object.values(this.U)) if (u.value instanceof THREE.Texture) u.value.dispose(); this.r.state.reset(); this.r.dispose(); }
 }

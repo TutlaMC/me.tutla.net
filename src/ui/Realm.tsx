@@ -2,6 +2,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { picUrl } from "@/data/pic";
 import { MARKS, markOf } from "@/data/landmarks";
 import { MARGINALIA, PROJECTS, QUESTS, REGIONS, type RegionId, type Stats } from "@/data/realm";
 import type { Engine, Place, Weather } from "@/game/engine";
@@ -192,7 +193,7 @@ function compass(el: HTMLDivElement, e: Engine) {
   if (!el.dataset.made) {
     el.dataset.made = "1";
     [["N", 0], ["E", 90], ["S", 180], ["W", 270], ["·", 45], ["·", 135], ["·", 225], ["·", 315]].forEach(([t, a]) => { const s = document.createElement("b"); s.textContent = t as string; s.dataset.a = String(a); el.append(s); });
-    REGIONS.forEach((r) => { const s = document.createElement("img"); s.src = `/art/ui/${r.art}.webp`; s.alt = ""; s.dataset.r = r.id; el.append(s); });
+    REGIONS.forEach((r) => { const s = document.createElement("img"); s.src = picUrl(r.art); s.alt = ""; s.dataset.r = r.id; el.append(s); });
   }
   const head = (-e.cam.yaw * 180) / Math.PI, w = el.clientWidth;
   for (const c of el.children as unknown as HTMLElement[]) {

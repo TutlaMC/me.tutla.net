@@ -21,7 +21,7 @@ export default function Menu(p: Props) {
         {p.tab === "places" && <>
           <label className="field search">Find a place, project or skill<input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Try Java, Discord or tavern" /></label>
           <div className="places">{REGIONS.map((r) => {
-            const mine = PROJECTS.filter((x) => (x.region === r.id || x.also === r.id) && hits(`${x.name} ${x.kind} ${x.tech.join(" ")} ${r.name}`)); const spots = q.trim() ? MARKS.filter((m) => m.opens?.region === r.id && hits(`${m.name} ${m.sub}`)) : []; if (!mine.length && !spots.length && !hits(`${r.name} ${r.kind}`)) return null;
+            const mine = PROJECTS.filter((x) => x.region === r.id && hits(`${x.name} ${x.kind} ${x.tech.join(" ")} ${r.name}`)); const spots = q.trim() ? MARKS.filter((m) => m.opens?.region === r.id && hits(`${m.name} ${m.sub}`)) : []; if (!mine.length && !spots.length && !hits(`${r.name} ${r.kind}`)) return null;
             return <section key={r.id}><header><Cut name={r.art} h={52} /><div><h3>{r.name}</h3><p className="quiet">{r.toy}</p></div><button className="btn small" onClick={() => p.onTravel(r.id)}>Fast travel</button><button className="btn small ghost" onClick={() => p.onRide(r.id)}>Ride</button></header>
               {!!mine.length && <ul>{mine.map((x) => <li key={x.id}><button onClick={() => p.onProject(x.id)}>{x.name}<small>{x.kind}</small></button></li>)}</ul>}{!!spots.length && <ul>{spots.map((m) => <li key={m.id}><button onClick={() => p.onTravel(m.id)}>{m.name}<small>{m.sub}</small></button></li>)}</ul>}</section>;
           })}</div></>}
